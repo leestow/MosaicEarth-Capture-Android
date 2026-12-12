@@ -92,7 +92,7 @@ fun LocalTrainingPanel(
                 try {
                     withContext(Dispatchers.Main) { brushRuns.start(project.id, id) }
                 } catch (error: Exception) {
-                    brushRuns.update(project.id, id, "No s’ha pogut iniciar el servei", 0)
+                    brushRuns.update(project.id, id, "Could not start service", 0)
                     throw error
                 }
             }
@@ -114,7 +114,7 @@ fun LocalTrainingPanel(
                             color = MosaicColors.TextPrimary,
                         )
                         Text(
-                            text = "100% gratuït al mòbil · Pujada verificada a MyEarth per 0,00 €",
+                            text = "100% free on device · Verified upload to MyEarth for €0.00",
                             style = MaterialTheme.typography.bodySmall,
                             color = MosaicColors.TextSecondary,
                         )
@@ -170,7 +170,7 @@ fun LocalTrainingPanel(
                     ) {
                         Icon(Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Activa avisos de progrés en segon pla")
+                        Text("Enable background progress notifications")
                     }
                 }
             }
@@ -193,10 +193,10 @@ fun LocalTrainingPanel(
 
             MosaicCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MosaicSectionTitle("Productes a generar", "Tria 1 o més")
+                    MosaicSectionTitle("Outputs to generate", "Choose one or more")
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ProductToggleCard(
-                            title = "Núvol PLY",
+                            title = "PLY point cloud",
                             subtitle = "Punts 3D + color",
                             icon = Icons.Default.Grain,
                             selected = outPoints,
@@ -225,8 +225,8 @@ fun LocalTrainingPanel(
                             modifier = Modifier.weight(1f),
                         )
                         ProductToggleCard(
-                            title = "Elevació MDS",
-                            subtitle = "Model superfície",
+                            title = "DSM elevation",
+                            subtitle = "Surface model",
                             icon = Icons.Default.Landscape,
                             selected = outDsm,
                             onClick = {
@@ -239,11 +239,11 @@ fun LocalTrainingPanel(
 
                     HorizontalDivider(color = MosaicColors.BorderSubtle)
 
-                    MosaicSectionTitle("Tipus d’escena i geometria")
+                    MosaicSectionTitle("Scene type and geometry")
                     MosaicSegmentedBar(
                         options = listOf(
                             "Aeri / Dron / Terreny" to Icons.Default.FlightTakeoff,
-                            "Objecte / Façana 360°" to Icons.Default.ViewInAr,
+                            "Object / facade 360°" to Icons.Default.ViewInAr,
                         ),
                         selectedIndex = if (aerialScene) 0 else 1,
                         onSelect = { aerialScene = (it == 0) },
@@ -277,7 +277,7 @@ fun LocalTrainingPanel(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Tune, contentDescription = null, tint = MosaicColors.Lime, modifier = Modifier.size(16.dp))
                             Text(
-                                text = "Paràmetres avançats (resolució, densitat, GSD)",
+                                text = "Advanced parameters (resolution, density, GSD)",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MosaicColors.TextPrimary,
                             )
@@ -299,14 +299,14 @@ fun LocalTrainingPanel(
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            MosaicSectionTitle("Resolució màxima d’imatge", "$maxImageSize px")
+                            MosaicSectionTitle("Maximum image resolution", "$maxImageSize px")
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 for (sz in listOf(1024, 1600, 2048)) {
                                     MosaicOptionChip("$sz px", maxImageSize == sz) { maxImageSize = sz }
                                 }
                             }
 
-                            MosaicSectionTitle("Densitat del núvol MVS", density.label)
+                            MosaicSectionTitle("MVS point cloud density", density.label)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 for (d in PointDensity.entries) {
                                     MosaicOptionChip(d.label, density == d) { densityName = d.name }
@@ -323,8 +323,8 @@ fun LocalTrainingPanel(
                             }
 
                             if (outOrtho || outDsm) {
-                                val gsdLabel = if (orthoGsdCm == 0) "Automàtic" else "$orthoGsdCm cm/px"
-                                MosaicSectionTitle("Resolució GSD Ortofoto / MDS", gsdLabel)
+                                val gsdLabel = if (orthoGsdCm == 0) "Automatic" else "$orthoGsdCm cm/px"
+                                MosaicSectionTitle("Orthophoto / DSM GSD resolution", gsdLabel)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     for ((cm, lbl) in listOf(0 to "Auto", 2 to "2 cm/px", 5 to "5 cm/px", 10 to "10 cm/px")) {
                                         MosaicOptionChip(lbl, orthoGsdCm == cm) { orthoGsdCm = cm }
@@ -336,7 +336,7 @@ fun LocalTrainingPanel(
 
                     if (selectedPhotos.size < 3) {
                         Text(
-                            text = "Selecciona com a mínim 3 fotografies a Revisió o Captura per iniciar la fotogrametria.",
+                            text = "Select at least 3 photos in Review or Capture to start photogrammetry.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MosaicColors.Amber,
                         )
@@ -371,7 +371,7 @@ fun LocalTrainingPanel(
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(7.dp))
-                        Text("Executa fotogrametria al mòbil (0 €)", fontWeight = FontWeight.Bold)
+                        Text("Run photogrammetry on device (€0)", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -383,7 +383,7 @@ fun LocalTrainingPanel(
                         if (BuildConfig.BRUSH_ENABLED && device.vulkanReported && gsPreferVulkan) "GPU Vulkan" else "Surfel 3DGS"
                     )
                     Text(
-                        text = "Calibra automàticament les càmeres amb RootSIFT + Bundle Adjustment i genera un model 3D Gaussian Splat (.ply) llest per al visor 3D i el globus de MosaicEarth.",
+                        text = "Automatically calibrate cameras using RootSIFT + bundle adjustment and generate a 3D Gaussian splat (.ply) for the 3D viewer and MosaicEarth globe.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MosaicColors.TextSecondary,
                     )
@@ -392,28 +392,28 @@ fun LocalTrainingPanel(
                         MosaicSegmentedBar(
                             options = listOf(
                                 "GPU Vulkan (Brush)" to Icons.Default.Bolt,
-                                "Surfel Splat Ràpid" to Icons.Default.Speed,
+                                "Fast surfel splat" to Icons.Default.Speed,
                             ),
                             selectedIndex = if (gsPreferVulkan) 0 else 1,
                             onSelect = { gsPreferVulkan = (it == 0) },
                         )
                     }
 
-                    MosaicSectionTitle("Iteracions d’optimització", "$gsIterations")
+                    MosaicSectionTitle("Optimization iterations", "$gsIterations")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (itCount in listOf(750, 1500, 3000)) {
                             MosaicOptionChip("$itCount iter.", gsIterations == itCount) { gsIterations = itCount }
                         }
                     }
 
-                    MosaicSectionTitle("Límit màxim de splats", "${gsMaxSplats / 1000}k")
+                    MosaicSectionTitle("Maximum splat count", "${gsMaxSplats / 1000}k")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (sp in listOf(50_000, 100_000, 200_000)) {
                             MosaicOptionChip("${sp / 1000}k splats", gsMaxSplats == sp) { gsMaxSplats = sp }
                         }
                     }
 
-                    MosaicSectionTitle("Resolució d’entrenament", "$gsMaxRes px")
+                    MosaicSectionTitle("Training resolution", "$gsMaxRes px")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (res in listOf(720, 960, 1280)) {
                             MosaicOptionChip("$res px", gsMaxRes == res) { gsMaxRes = res }
@@ -422,7 +422,7 @@ fun LocalTrainingPanel(
 
                     if (selectedPhotos.size < 3) {
                         Text(
-                            text = "Selecciona com a mínim 3 fotografies (o extreu fotogrames d’un vídeo) per generar un Gaussian Splat.",
+                            text = "Select at least 3 photos (or extract video frames) to generate a Gaussian splat.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MosaicColors.Amber,
                         )
@@ -450,7 +450,7 @@ fun LocalTrainingPanel(
                     ) {
                         Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(19.dp))
                         Spacer(Modifier.width(7.dp))
-                        Text("Genera Gaussian Splat al mòbil (0 €)", fontWeight = FontWeight.Bold)
+                        Text("Generate Gaussian splat on device (€0)", fontWeight = FontWeight.Bold)
                     }
 
                     if (BuildConfig.BRUSH_ENABLED && device.vulkanReported) {
@@ -462,7 +462,7 @@ fun LocalTrainingPanel(
                         ) {
                             Icon(Icons.Default.FolderZip, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Entrena des d’un ZIP COLMAP / Nerfstudio")
+                            Text("Train from a COLMAP / Nerfstudio ZIP")
                         }
                     }
                 }
@@ -479,13 +479,13 @@ fun LocalTrainingPanel(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MosaicBadge(
-                            text = if (photoActive) "EN CURS · ${current.percent}%" else if (current.percent == 100) "COMPLETAT" else "ESTAT",
+                            text = if (photoActive) "IN PROGRESS · ${current.percent}%" else if (current.percent == 100) "COMPLETE" else "STATUS",
                             color = if (current.percent == 100) MosaicColors.Emerald else MosaicColors.Lime,
                             containerColor = if (current.percent == 100) MosaicColors.EmeraldContainer else MosaicColors.LimeContainer,
                         )
                         if (photoActive) {
                             TextButton(onClick = { photoRuns.cancel(project.id, current.id) }) {
-                                Text("Cancel·la", color = MosaicColors.Danger)
+                                Text("Cancel", color = MosaicColors.Danger)
                             }
                         }
                     }
@@ -534,9 +534,9 @@ fun LocalTrainingPanel(
                         if (brushActive) {
                             TextButton(onClick = {
                                 runCatching { brushRuns.cancel(project.id, current.id) }
-                                    .onFailure { state.message.value = "No s’ha pogut enviar la cancel·lació." }
+                                    .onFailure { state.message.value = "Could not send cancellation request." }
                             }) {
-                                Text("Cancel·la", color = MosaicColors.Danger)
+                                Text("Cancel", color = MosaicColors.Danger)
                             }
                         }
                     }
