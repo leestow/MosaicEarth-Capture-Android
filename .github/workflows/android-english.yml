@@ -19,6 +19,13 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Fetch pinned Brush GPU engine
         run: bash tools/fetch_brush_experimental.sh third_party/brush/brush-aar-release.aar
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Rebuild English embedded viewer
+        run: |
+          npm --prefix viewer-web ci
+          npm --prefix viewer-web run build
       - name: Build and test
         run: bash gradlew testDebugUnitTest lintDebug assembleDebug -PcaptureBrushAar=third_party/brush/brush-aar-release.aar
       - uses: actions/upload-artifact@v4
