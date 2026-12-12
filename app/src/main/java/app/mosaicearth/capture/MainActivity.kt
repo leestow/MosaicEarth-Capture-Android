@@ -120,9 +120,9 @@ class CaptureState : ViewModel() {
                 throw cancelled
             } catch (error: Exception) {
                 message.value = when (error) {
-                    is IllegalArgumentException, is IllegalStateException -> error.message ?: "Operació incompleta."
+                    is IllegalArgumentException, is IllegalStateException -> error.message ?: "Operation incomplete."
                     is ApiFailure -> error.message
-                    else -> "L’operació no s’ha pogut completar. Comprova el fitxer, l’espai o la connexió."
+                    else -> "The operation could not be completed. Check the file, storage space or connection."
                 }
             } finally {
                 if (show) {
@@ -194,7 +194,7 @@ private fun CaptureRoot(app: CaptureApp, state: CaptureState) {
                     }.onFailure { err ->
                         file.delete()
                         pendingTrack?.delete()
-                        state.message.value = err.message ?: "No s’ha pogut desar la captura."
+                        state.message.value = err.message ?: "Could not save the capture."
                     }
                 }
             },
@@ -214,9 +214,9 @@ private fun CaptureRoot(app: CaptureApp, state: CaptureState) {
         topBar = {
             MosaicTopBar(
                 subtitle = when {
-                    selectedModel != null -> "Visor 3D & GeoTIFF"
+                    selectedModel != null -> "3D & GeoTIFF Viewer"
                     project != null -> project.title
-                    else -> "Fotogrametria & 3DGS Mòbil"
+                    else -> "Mobile Photogrammetry & 3DGS"
                 },
                 onBack = when {
                     selectedModel != null -> ({ selectedModel = null })
@@ -254,9 +254,9 @@ private fun CaptureRoot(app: CaptureApp, state: CaptureState) {
                 ) {
                     item {
                         MosaicHeroBanner(
-                            title = "Captura de Camp, Dron i 3DGS",
-                            subtitle = "Captura fotos i vídeo o importa targetes SD de dron. Genera fotogrametria 3D, ortofotos GeoTIFF i Gaussian Splatting gratis al mòbil (0 €) o al núvol MosaicEarth.",
-                            actionLabel = "Nou projecte",
+                            title = "Field Capture, Drone & 3DGS",
+                            subtitle = "Capture photos and video or import drone SD cards. Generate 3D photogrammetry, GeoTIFF orthophotos and Gaussian splats for free on your phone (€0), or in MosaicEarth Cloud.",
+                            actionLabel = "New project",
                             actionIcon = Icons.Default.Add,
                             onAction = { newProject = true },
                         )
@@ -264,8 +264,8 @@ private fun CaptureRoot(app: CaptureApp, state: CaptureState) {
 
                     item {
                         MosaicSectionTitle(
-                            title = "Els teus projectes locals",
-                            trailing = "${projects.size} ${if (projects.size == 1) "projecte" else "projectes"}"
+                            title = "Your local projects",
+                            trailing = "${projects.size} ${if (projects.size == 1) "project" else "projects"}"
                         )
                     }
 
@@ -284,12 +284,12 @@ private fun CaptureRoot(app: CaptureApp, state: CaptureState) {
                                         modifier = Modifier.size(34.dp),
                                     )
                                     Text(
-                                        text = "Encara no tens cap projecte al dispositiu",
+                                        text = "No projects on this device yet",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MosaicColors.TextPrimary,
                                     )
                                     Text(
-                                        text = "Crea un projecte per capturar amb la càmera, importar vídeos o llegir una targeta microSD de dron amb GPS EXIF.",
+                                        text = "Create a project to capture with the camera, import videos or read a drone microSD card with EXIF GPS.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MosaicColors.TextSecondary,
                                     )
@@ -361,9 +361,9 @@ private fun CaptureRoot(app: CaptureApp, state: CaptureState) {
     deleteCandidate?.let { victim ->
         AlertDialog(
             onDismissRequest = { deleteCandidate = null },
-            title = { Text("Elimina el projecte") },
+            title = { Text("Delete project") },
             text = {
-                Text("Vols eliminar «${victim.title}» i totes les seves captures i models locals del dispositiu? Els actius ja pujats a MyEarth es conservaran al núvol.")
+                Text("Delete “${victim.title}” and all its local captures and models from this device? Assets already uploaded to MyEarth will remain in the cloud.")
             },
             confirmButton = {
                 Button(
@@ -376,13 +376,13 @@ private fun CaptureRoot(app: CaptureApp, state: CaptureState) {
                         if (projectId == victim.id) projectId = null
                         state.run(app) {
                             app.storage.deleteProjectAndFiles(victim.id)
-                            state.message.value = "Projecte eliminat."
+                            state.message.value = "Project deleted."
                         }
                     }
-                ) { Text("Elimina", fontWeight = FontWeight.Bold) }
+                ) { Text("Delete", fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteCandidate = null }) { Text("Cancel·la") }
+                TextButton(onClick = { deleteCandidate = null }) { Text("Cancel") }
             }
         )
     }
@@ -466,7 +466,7 @@ private fun ProjectHomeCard(
                     val rtkFix = stats?.rtkFixCount ?: 0
                     val models = stats?.modelCount ?: 0
                     MosaicBadge(
-                        text = if (videos > 0) "$photos FOTOS · $videos VÍD" else "$photos FOTOS",
+                        text = if (videos > 0) "$photos PHOTOS · $videos VIDEOS" else "$photos PHOTOS",
                         color = MosaicColors.TextPrimary,
                         containerColor = MosaicColors.InputBg,
                     )
@@ -507,7 +507,7 @@ private fun ProjectHomeCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PhotoCamera,
-                        contentDescription = "Càmera ràpida",
+                        contentDescription = "Quick camera",
                         tint = MosaicColors.Lime,
                         modifier = Modifier.size(18.dp),
                     )
@@ -518,7 +518,7 @@ private fun ProjectHomeCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = "Elimina projecte",
+                        contentDescription = "Delete project",
                         tint = MosaicColors.TextMuted,
                         modifier = Modifier.size(19.dp),
                     )
@@ -574,11 +574,11 @@ private fun ProjectScreen(
             state.run(app) {
                 var importedCount = 0
                 for ((i, uri) in uris.withIndex()) {
-                    state.transferBanner.value = "Important de la galeria (${i + 1}/${uris.size})…"
+                    state.transferBanner.value = "Importing from gallery (${i + 1}/${uris.size})…"
                     app.storage.importUri(project.id, uri, pass)
                     importedCount++
                 }
-                state.message.value = "$importedCount fitxers importats al projecte."
+                state.message.value = "$importedCount files imported into the project."
             }
         }
     }
@@ -587,10 +587,10 @@ private fun ProjectScreen(
         if (treeUri != null) {
             state.run(app) {
                 val summary = app.storage.importFolder(project.id, treeUri, pass) { cur, total ->
-                    state.transferBanner.value = "Important carpeta / SD dron ($cur/$total)…"
+                    state.transferBanner.value = "Importing folder / drone SD ($cur/$total)…"
                 }
                 state.message.value =
-                    "Importats ${summary.photos} fotos i ${summary.videos} vídeos (${summary.gpsTagged} amb GPS EXIF)."
+                    "Imported ${summary.photos} photos and ${summary.videos} videos (${summary.gpsTagged} with EXIF GPS)."
             }
         }
     }
@@ -603,7 +603,7 @@ private fun ProjectScreen(
                 checkNotNull(app.contentResolver.openOutputStream(uri)).use { out ->
                     app.storage.file(model).inputStream().use { it.copyTo(out) }
                 }
-                state.message.value = "Fitxer exportat correctament."
+                state.message.value = "File exported successfully."
             }
         }
     }
@@ -623,8 +623,8 @@ private fun ProjectScreen(
     deleteModelCandidate?.let { victim ->
         AlertDialog(
             onDismissRequest = { deleteModelCandidate = null },
-            title = { Text("Elimina l’actiu local") },
-            text = { Text("Vols eliminar «${victim.name}» de l’emmagatzematge local del mòbil?") },
+            title = { Text("Delete local asset") },
+            text = { Text("Delete “${victim.name}” from local phone storage?") },
             confirmButton = {
                 Button(
                     colors = ButtonDefaults.buttonColors(
@@ -635,13 +635,13 @@ private fun ProjectScreen(
                         deleteModelCandidate = null
                         state.run(app) {
                             app.storage.deleteModelAndFiles(victim)
-                            state.message.value = "Actiu eliminat."
+                            state.message.value = "Asset deleted."
                         }
                     }
-                ) { Text("Elimina", fontWeight = FontWeight.Bold) }
+                ) { Text("Delete", fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteModelCandidate = null }) { Text("Cancel·la") }
+                TextButton(onClick = { deleteModelCandidate = null }) { Text("Cancel") }
             }
         )
     }
@@ -662,9 +662,9 @@ private fun ProjectScreen(
                     .setType("application/octet-stream")
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                runCatching { context.startActivity(Intent.createChooser(send, "Comparteix l’actiu")) }
+                runCatching { context.startActivity(Intent.createChooser(send, "Share asset")) }
                     .onFailure {
-                        Toast.makeText(context, "No hi ha cap aplicació per compartir el fitxer.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "No app available to share the file.", Toast.LENGTH_SHORT).show()
                     }
             },
             close = { setModel(null) }
@@ -704,16 +704,16 @@ private fun ProjectScreen(
         ) {
             Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(14.dp), tint = MosaicColors.Lime)
             Spacer(Modifier.width(4.dp))
-            Text("Ubicació", style = MaterialTheme.typography.labelMedium)
+            Text("Location", style = MaterialTheme.typography.labelMedium)
         }
     }
 
     Spacer(Modifier.height(8.dp))
     MosaicSegmentedBar(
         options = listOf(
-            "Captura" to Icons.Default.PhotoCamera,
-            "Revisió (${captures.size})" to Icons.Default.Collections,
-            "Processa" to Icons.Default.AutoFixHigh,
+            "Capture" to Icons.Default.PhotoCamera,
+            "Review (${captures.size})" to Icons.Default.Collections,
+            "Process" to Icons.Default.AutoFixHigh,
             "Models (${models.size})" to Icons.Default.ViewInAr,
         ),
         selectedIndex = page,
@@ -761,20 +761,20 @@ private fun ProjectScreen(
                 onOpenFullScreen = onOpenFullScreenCamera,
             )
 
-            MosaicSectionTitle("O importa arxius existents")
+            MosaicSectionTitle("Or import existing files")
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ImportSourceCard(
-                    title = "Importa Galeria",
-                    subtitle = "Fotos, vídeos, HEIC, WebP",
+                    title = "Import from gallery",
+                    subtitle = "Photos, videos, HEIC, WebP",
                     icon = Icons.Default.PhotoLibrary,
                     enabled = !busy,
                     onClick = { importGalleryLauncher.launch(arrayOf("image/*", "video/*")) },
                     modifier = Modifier.weight(1f),
                 )
                 ImportSourceCard(
-                    title = "Targeta SD / Dron",
-                    subtitle = "Carpeta DCIM + GPS EXIF",
+                    title = "SD card / Drone",
+                    subtitle = "DCIM folder + EXIF GPS",
                     icon = Icons.Default.SdStorage,
                     enabled = !busy,
                     highlighted = true,
@@ -792,7 +792,7 @@ private fun ProjectScreen(
         ) {
             MosaicSegmentedBar(
                 options = listOf(
-                    "Al Mòbil · 0 €" to Icons.Default.PhoneAndroid,
+                    "On device · €0" to Icons.Default.PhoneAndroid,
                     "MosaicEarth Cloud" to Icons.Default.CloudQueue,
                 ),
                 selectedIndex = processMode,
@@ -826,7 +826,7 @@ private fun ProjectScreen(
                 ) {
                     Icon(Icons.Default.UploadFile, contentDescription = null, tint = MosaicColors.Lime, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(7.dp))
-                    Text("Importa actiu extern (.ply, .glb, .tif, .splat, .spz)")
+                    Text("Import external asset (.ply, .glb, .tif, .splat, .spz)")
                 }
             }
 
@@ -840,12 +840,12 @@ private fun ProjectScreen(
                         ) {
                             Icon(Icons.Default.ViewInAr, contentDescription = null, tint = MosaicColors.Lime, modifier = Modifier.size(32.dp))
                             Text(
-                                text = "Cap model o ortofoto generat encara",
+                                text = "No models or orthophotos generated yet",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MosaicColors.TextPrimary,
                             )
                             Text(
-                                text = "Els núvols de punts (.ply), malles 3D (.glb), ortofotos (.tif), MDS (.tif) i Gaussian Splats apareixeran aquí per inspeccionar-los i pujar-los gratis (0 €) a MyEarth.",
+                                text = "Point clouds (.ply), 3D meshes (.glb), orthophotos (.tif), DSMs (.tif) and Gaussian splats will appear here for inspection and free upload (€0) to MyEarth.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MosaicColors.TextSecondary,
                             )
@@ -982,7 +982,7 @@ private fun ModelItemCard(
                         MosaicBadge(text = model.roleBadge)
                         if (model.cloudAssetId != null) {
                             MosaicBadge(
-                                text = "A MYEARTH",
+                                text = "IN MYEARTH",
                                 color = MosaicColors.Emerald,
                                 containerColor = MosaicColors.EmeraldContainer,
                                 icon = Icons.Default.CloudDone,
@@ -1010,7 +1010,7 @@ private fun ModelItemCard(
                 IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = "Elimina actiu",
+                        contentDescription = "Delete asset",
                         tint = MosaicColors.TextMuted,
                         modifier = Modifier.size(18.dp),
                     )
@@ -1029,7 +1029,7 @@ private fun ModelItemCard(
                 ) {
                     Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Visualitza", fontWeight = FontWeight.Bold)
+                    Text("View", fontWeight = FontWeight.Bold)
                 }
                 if (onUploadFree != null) {
                     OutlinedButton(
@@ -1041,7 +1041,7 @@ private fun ModelItemCard(
                         Icon(Icons.Default.CloudUpload, contentDescription = null, tint = MosaicColors.Lime, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            text = if (model.cloudAssetId != null) "Actualitza (0 €)" else "Puja a MyEarth (0 €)",
+                            text = if (model.cloudAssetId != null) "Update (€0)" else "Upload to MyEarth (€0)",
                             maxLines = 1,
                         )
                     }
@@ -1063,18 +1063,18 @@ private fun AccountSessionDialog(
     if (session != null) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Compte MosaicEarth MyEarth") },
+            title = { Text("MosaicEarth MyEarth account") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MosaicBadge(
-                        text = "SESSIÓ ACTIVA",
+                        text = "SIGNED IN",
                         color = MosaicColors.Lime,
                         containerColor = MosaicColors.LimeContainer,
                         icon = Icons.Default.VerifiedUser,
                     )
                     Text(session.display, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = "Servidor: ${session.origin}\nPots pujar gratuïtament (0,00 €) qualsevol actiu generat al mòbil o llançar treballs al núvol GPU.",
+                        text = "Server: ${session.origin}\nUpload any asset generated on your phone for free (€0.00), or launch cloud GPU jobs.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MosaicColors.TextSecondary,
                     )
@@ -1091,7 +1091,7 @@ private fun AccountSessionDialog(
                             runCatching { api.revoke(session) }
                         }
                     }
-                ) { Text("Tanca sessió", color = MosaicColors.Danger) }
+                ) { Text("Sign out", color = MosaicColors.Danger) }
             },
             dismissButton = {
                 Button(
@@ -1100,7 +1100,7 @@ private fun AccountSessionDialog(
                         contentColor = MosaicColors.OnLime,
                     ),
                     onClick = onDismiss,
-                ) { Text("D’acord", fontWeight = FontWeight.Bold) }
+                ) { Text("OK", fontWeight = FontWeight.Bold) }
             }
         )
     } else {
@@ -1108,11 +1108,11 @@ private fun AccountSessionDialog(
         var password by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Inicia sessió a MosaicEarth") },
+            title = { Text("Sign in to MosaicEarth") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Connecta el teu compte (${api.origin}) per sincronitzar models locals per 0,00 € a MyEarth o processar amb GPU al núvol.",
+                        text = "Connect your account (${api.origin}) to sync local models to MyEarth for €0.00 or process them with cloud GPUs.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MosaicColors.TextSecondary,
                     )
@@ -1121,7 +1121,7 @@ private fun AccountSessionDialog(
                         onValueChange = { email = it.take(254) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Correu electrònic") }
+                        label = { Text("Email") }
                     )
                     OutlinedTextField(
                         value = password,
@@ -1129,7 +1129,7 @@ private fun AccountSessionDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         visualTransformation = PasswordVisualTransformation(),
-                        label = { Text("Contrasenya") }
+                        label = { Text("Password") }
                     )
                 }
             },
@@ -1151,9 +1151,9 @@ private fun AccountSessionDialog(
                             withContext(Dispatchers.Main) { onDismiss() }
                         }
                     }
-                ) { Text("Inicia sessió", fontWeight = FontWeight.Bold) }
+                ) { Text("Sign in", fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel·la") } }
+            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
         )
     }
 }
@@ -1190,27 +1190,27 @@ private fun FreeUploadToCloudDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pujada gratuïta a MyEarth (0,00 €)") },
+        title = { Text("Free upload to MyEarth (€0.00)") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MosaicBadge(text = model.roleBadge)
                 Text(model.name, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "L’actiu processat al mòbil es transferirà per blocs amb verificació SHA-256 i es publicarà com a privat a MyEarth sense cap cost.",
+                    text = "The asset processed on your phone will be transferred in chunks with SHA-256 verification and published privately to MyEarth at no cost.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MosaicColors.TextSecondary,
                 )
                 SelectMenu(
-                    targetProject?.name ?: "Crea projecte nou: ${project.title}",
+                    targetProject?.name ?: "Create new project: ${project.title}",
                     listOf(null) + cloudProjects,
-                    { it?.name ?: "Crea projecte nou: ${project.title}" }
+                    { it?.name ?: "Create new project: ${project.title}" }
                 ) { targetProject = it }
 
                 if (cloudMosaics.isNotEmpty()) {
                     SelectMenu(
-                        targetMosaic?.name ?: "Sense MyMosaic opcional",
+                        targetMosaic?.name ?: "No optional MyMosaic",
                         listOf(null) + cloudMosaics,
-                        { it?.name ?: "Sense MyMosaic opcional" }
+                        { it?.name ?: "No optional MyMosaic" }
                     ) { targetMosaic = it }
                 }
             }
@@ -1245,26 +1245,26 @@ private fun FreeUploadToCloudDialog(
                             altitude = model.altitude,
                             onProgress = { sent, total ->
                                 val pct = ((sent * 100L) / total.coerceAtLeast(1L)).toInt()
-                                state.transferBanner.value = "Pujant gratis a MyEarth ($pct%)…"
+                                state.transferBanner.value = "Uploading to MyEarth for free ($pct%)…"
                             }
                         )
                         app.database.projects().markUploadedToCloud(model.id, res.assetId, res.projectId)
-                        state.message.value = "Pujat gratuïtament a MyEarth (0,00 €)!"
+                        state.message.value = "Uploaded to MyEarth for free (€0.00)!"
                     }
                 }
-            ) { Text("Puja ara (0,00 €)", fontWeight = FontWeight.Bold) }
+            ) { Text("Upload now (€0.00)", fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel·la") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
 private suspend fun importExternalAsset(app: CaptureApp, project: Project, uri: Uri) {
     val name = app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: error("El fitxer no té nom.")
+        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: error("The file has no name.")
     val rawFormat = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
     val format = if (rawFormat == "tiff") "tif" else rawFormat
     require(format in ModelFiles.allFormats) {
-        "Tria un fitxer .ply, .glb, .tif, .splat o .spz."
+        "Choose a .ply, .glb, .tif, .splat or .spz file."
     }
     val temp = File.createTempFile("import-", ".pending", app.storage.models)
     try {
@@ -1302,7 +1302,7 @@ private fun NewProjectDialog(onDismiss: () -> Unit, create: (String, Scene) -> U
     var scene by rememberSaveable { mutableStateOf(Scene.DRONE_AERIAL) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nou projecte de captura") },
+        title = { Text("New capture project") },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
@@ -1311,11 +1311,11 @@ private fun NewProjectDialog(onDismiss: () -> Unit, create: (String, Scene) -> U
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it.take(100) },
-                    label = { Text("Nom del projecte") },
+                    label = { Text("Project name") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                MosaicSectionTitle("Tipus d’escena")
+                MosaicSectionTitle("Scene type")
                 for (item in Scene.entries) {
                     val selected = item == scene
                     val shape = RoundedCornerShape(9.dp)
@@ -1358,9 +1358,9 @@ private fun NewProjectDialog(onDismiss: () -> Unit, create: (String, Scene) -> U
                     contentColor = MosaicColors.OnLime,
                 ),
                 onClick = { create(title.trim(), scene) }
-            ) { Text("Crea projecte", fontWeight = FontWeight.Bold) }
+            ) { Text("Create project", fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel·la") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
@@ -1375,11 +1375,11 @@ private fun ProjectDetails(app: CaptureApp, state: CaptureState, project: Projec
         approximate = findApproximateLocation(app)
         val location = approximate
         if (location == null) {
-            locationMessage = "Ubicació recent no disponible. Pots introduir-la manualment o importar fotos amb GPS EXIF."
+            locationMessage = "Recent location unavailable. Enter it manually or import photos with EXIF GPS."
         } else {
             latitude = location.latitude.toString()
             longitude = location.longitude.toString()
-            locationMessage = "Ubicació obtinguda · precisió ±${location.accuracy.toInt()} m."
+            locationMessage = "Location acquired · accuracy ±${location.accuracy.toInt()} m."
         }
     }
     val locationPermission = rememberLauncherForActivityResult(
@@ -1387,7 +1387,7 @@ private fun ProjectDetails(app: CaptureApp, state: CaptureState, project: Projec
     ) { map ->
         if (map[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
             map[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        ) obtainApproximate() else locationMessage = "Ubicació opcional. Pots introduir-la manualment."
+        ) obtainApproximate() else locationMessage = "Location is optional. You can enter it manually."
     }
     val lat = latitude.replace(',', '.').toDoubleOrNull()
     val lon = longitude.replace(',', '.').toDoubleOrNull()
@@ -1395,7 +1395,7 @@ private fun ProjectDetails(app: CaptureApp, state: CaptureState, project: Projec
     val valid = lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ubicació WGS84 i detalls") },
+        title = { Text("WGS84 location and details") },
         text = {
             Column(
                 Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
@@ -1404,26 +1404,26 @@ private fun ProjectDetails(app: CaptureApp, state: CaptureState, project: Projec
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it.take(2000) },
-                    label = { Text("Descripció") },
+                    label = { Text("Description") },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 4
                 )
                 Text(
-                    text = "Coordenades WGS84 (s’emplenen automàticament quan les fotos tenen GPS EXIF de dron o mòbil).",
+                    text = "WGS84 coordinates (automatically filled when drone or phone photos contain EXIF GPS).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MosaicColors.TextSecondary,
                 )
                 OutlinedTextField(
                     value = latitude,
                     onValueChange = { latitude = it.take(32); approximate = null },
-                    label = { Text("Latitud") },
+                    label = { Text("Latitude") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = longitude,
                     onValueChange = { longitude = it.take(32); approximate = null },
-                    label = { Text("Longitud") },
+                    label = { Text("Longitude") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -1440,11 +1440,11 @@ private fun ProjectDetails(app: CaptureApp, state: CaptureState, project: Projec
                 ) {
                     Icon(Icons.Default.MyLocation, contentDescription = null, tint = MosaicColors.Lime, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Usa la ubicació actual del dispositiu")
+                    Text("Use current device location")
                 }
                 locationMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MosaicColors.Lime) }
                 Text(
-                    text = "Visibilitat privada per defecte a MyEarth.",
+                    text = "Private visibility by default on MyEarth.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MosaicColors.TextMuted,
                 )
@@ -1474,9 +1474,9 @@ private fun ProjectDetails(app: CaptureApp, state: CaptureState, project: Projec
                     }
                     onDismiss()
                 }
-            ) { Text("Desa", fontWeight = FontWeight.Bold) }
+            ) { Text("Save", fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel·la") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
