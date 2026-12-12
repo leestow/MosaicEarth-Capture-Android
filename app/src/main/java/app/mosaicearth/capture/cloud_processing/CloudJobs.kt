@@ -25,7 +25,7 @@ data class CloudJob(
     val totalBytes: Long,
     val createdAt: Long,
     val control: JobControl = JobControl.RUN,
-    val status: String = "Confirmat",
+    val status: String = "Confirmed",
     val remoteId: String? = null,
     val uploaded: Long = 0,
     val percent: Int = 0,
