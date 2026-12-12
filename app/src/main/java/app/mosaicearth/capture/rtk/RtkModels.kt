@@ -4,13 +4,13 @@ import org.json.JSONObject
 import java.util.Locale
 
 enum class RtkFixQuality(val nmeaCode: Int, val label: String, val shortLabel: String) {
-    NO_FIX(0, "Sense fix GNSS", "NO FIX"),
-    SINGLE(1, "Autònom (SINGLE)", "SINGLE"),
-    DGPS(2, "Diferencial (DGPS)", "DGPS"),
+    NO_FIX(0, "No GNSS fix", "NO FIX"),
+    SINGLE(1, "Autonomous (SINGLE)", "SINGLE"),
+    DGPS(2, "Differential (DGPS)", "DGPS"),
     PPS(3, "PPS", "PPS"),
-    RTK_FIX(4, "RTK FIX (centimètric)", "RTK FIX"),
+    RTK_FIX(4, "RTK FIX (centimeter-level)", "RTK FIX"),
     RTK_FLOAT(5, "RTK FLOAT", "FLOAT"),
-    ESTIMATED(6, "Estimat (DR)", "ESTIMAT");
+    ESTIMATEDED(6, "Estimated (DR)", "ESTIMATED");
 
     val isRtkFixed: Boolean get() = this == RTK_FIX
     val isRtkFloatOrFixed: Boolean get() = this == RTK_FIX || this == RTK_FLOAT
@@ -31,12 +31,12 @@ enum class RtkFixQuality(val nmeaCode: Int, val label: String, val shortLabel: S
 }
 
 enum class RtkAltitudeMode(val label: String, val crsTag: String) {
-    ELLIPSOIDAL("El·lipsoidal (WGS84/ETRS89)", "EPSG:4979"),
-    ORTHOMETRIC("Ortomètrica (Geoide MSL)", "UNKNOWN_MSL"),
+    ELLIPSOIDAL("Ellipsoidal (WGS84/ETRS89)", "EPSG:4979"),
+    ORTHOMETRIC("Orthometric (MSL geoid)", "UNKNOWN_MSL"),
 }
 
 enum class RtkTransportMode(val label: String, val shortLabel: String) {
-    OFF("Desactivat", "Off"),
+    OFF("Disabled", "Off"),
     BLUETOOTH_SPP("Bluetooth SPP", "BT SPP"),
     BLUETOOTH_BLE("Bluetooth BLE", "BT BLE"),
     USB_SERIAL("USB-C Serial", "USB-C"),
@@ -45,16 +45,16 @@ enum class RtkTransportMode(val label: String, val shortLabel: String) {
 }
 
 enum class RtkConnectionState(val label: String) {
-    DISCONNECTED("Desconnectat"),
-    CONNECTING("Connectant…"),
-    CONNECTED("Connectat"),
-    ERROR("Error de connexió"),
+    DISCONNECTED("Disconnected"),
+    CONNECTING("Connecting…"),
+    CONNECTED("Connected"),
+    ERROR("Connection error"),
 }
 
 enum class NtripConnectionState(val label: String) {
-    OFF("Desactivat"),
-    CONNECTING("Connectant…"),
-    CONNECTED("Actiu"),
+    OFF("Disabled"),
+    CONNECTING("Connecting…"),
+    CONNECTED("Active"),
     ERROR("Error"),
 }
 
@@ -130,7 +130,7 @@ data class LeverArmProfile(
         val PRESETS = listOf(
             LeverArmProfile(
                 id = "compact_top_mount",
-                name = "Suport superior (135 / 35 mm)",
+                name = "Top mount (135 / 35 mm)",
                 antennaAboveLensMm = 135.0,
                 lensRightOfAntennaMm = 0.0,
                 lensForwardOfAntennaMm = 35.0,
@@ -138,7 +138,7 @@ data class LeverArmProfile(
             ),
             LeverArmProfile(
                 id = "survey_pole",
-                name = "Bastó topogràfic (350 / 40 mm)",
+                name = "Survey pole (350 / 40 mm)",
                 antennaAboveLensMm = 350.0,
                 lensRightOfAntennaMm = 0.0,
                 lensForwardOfAntennaMm = 40.0,
@@ -146,7 +146,7 @@ data class LeverArmProfile(
             ),
             LeverArmProfile(
                 id = "antenna_only",
-                name = "Sense offset (0, 0, 0)",
+                name = "No offset (0, 0, 0)",
                 antennaAboveLensMm = 0.0,
                 lensRightOfAntennaMm = 0.0,
                 lensForwardOfAntennaMm = 0.0,
@@ -326,13 +326,13 @@ data class RtkSettings(
 data class RtkUiState(
     val settings: RtkSettings = RtkSettings(),
     val connectionState: RtkConnectionState = RtkConnectionState.DISCONNECTED,
-    val statusMessage: String = "Desconnectat",
+    val statusMessage: String = "Disconnected",
     val latestFix: RtkFix? = null,
     val updateRateHz: Double = 0.0,
     val packetsReceived: Long = 0L,
     val hasRecentGst: Boolean = false,
     val ntripState: NtripConnectionState = NtripConnectionState.OFF,
-    val ntripStatus: String = "Desactivat",
+    val ntripStatus: String = "Disabled",
     val ntripBytesReceived: Long = 0L,
     val bleScanning: Boolean = false,
     val bleDevices: List<BleDiscoveredDevice> = emptyList(),
