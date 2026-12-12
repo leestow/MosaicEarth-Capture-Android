@@ -689,7 +689,7 @@ fun CloudPanel(
                                 }
                             }) { Text("Cancel", color = MosaicColors.Danger) }
                         }
-                        if (job.control == JobControl.DONE && job.status.startsWith("Resultat aprovat") && job.remoteId != null) {
+                        if (job.control == JobControl.DONE && job.status.startsWith("Result approved") && job.remoteId != null) {
                             Button(
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MosaicColors.Lime,
