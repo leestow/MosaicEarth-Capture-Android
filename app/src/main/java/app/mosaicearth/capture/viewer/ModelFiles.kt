@@ -16,7 +16,7 @@ object ModelFiles {
     val allFormats = setOf("ply", "splat", "spz", "glb", "tif", "tiff")
 
     fun verify(file: File, format: String): Int {
-        require(file.length() in 1..MAX_BYTES) { "El fitxer supera el límit del visor o és buit." }
+        require(file.length() in 1..MAX_BYTES) { "The file exceeds the viewer limit or is empty." }
         val count = when (format) {
             "splat" -> {
                 require(file.length() % 32 == 0L) { "SPLAT truncat." }
@@ -26,7 +26,7 @@ object ModelFiles {
             "spz" -> file.inputStream().use { raw ->
                 GZIPInputStream(raw).use { readSpz(it, file.length()) }
             }
-            else -> error("Format Gaussian incompatible.")
+            else -> error("Unsupported Gaussian format.")
         }
         require(count in 1..MAX_SPLATS) { "El visor admet fins a $MAX_SPLATS splats." }
         return count
@@ -35,7 +35,7 @@ object ModelFiles {
     fun verifyAsset(file: File, format: String, role: String): Int {
         val normFmt = format.lowercase(Locale.ROOT)
         require(file.isFile && file.length() in 1..MAX_ASSET_BYTES) {
-            "El fitxer supera el límit de 512 MiB o és buit."
+            "The file exceeds the 512 MiB limit or is empty."
         }
         return when {
             normFmt in setOf("splat", "spz") || (normFmt == "ply" && role == "gaussian") ->
@@ -46,7 +46,7 @@ object ModelFiles {
                 file.inputStream().buffered().use { readGlb(it, file.length()) }
             normFmt in setOf("tif", "tiff") ->
                 file.inputStream().buffered().use { readTiff(it, file.length()) }
-            else -> throw IllegalArgumentException("Format d’actiu no compatible: $format")
+            else -> throw IllegalArgumentException("Unsupported asset format: $format")
         }
     }
 
@@ -73,10 +73,10 @@ object ModelFiles {
         require(
             lines.first() == "ply" && "end_header" in lines &&
                 "format binary_little_endian 1.0" in lines
-        ) { "Cal un PLY Gaussian binari little-endian." }
+        ) { "A little-endian binary Gaussian PLY is required." }
         val vertex = lines.indexOfFirst { it.startsWith("element vertex ") }
         require(vertex >= 0 && lines.indexOfFirst { it.startsWith("element ") } == vertex) {
-            "El PLY ha de començar amb l’element vertex."
+            "The PLY must start with the vertex element."
         }
         val fields = lines.drop(vertex + 1).takeWhile { !it.startsWith("element ") && it != "end_header" }
             .filter { it.startsWith("property ") }
@@ -87,11 +87,11 @@ object ModelFiles {
             "rot_0", "rot_1", "rot_2", "rot_3", "f_dc_0", "f_dc_1", "f_dc_2"
         )
         require(gaussian.all { "property float $it" in properties || "property float32 $it" in properties }) {
-            "El PLY no conté els atributs Gaussian."
+            "The PLY does not contain Gaussian attributes."
         }
         val count = lines[vertex].substringAfter("element vertex ").toInt()
         require(count in 1..MAX_SPLATS && header.length + count.toLong() * rowBytes <= length) {
-            "Dades PLY truncades o fora dels límits del visor."
+            "PLY data is truncated or outside viewer limits."
         }
         return count
     }
@@ -99,21 +99,21 @@ object ModelFiles {
     private fun readPointCloudPly(input: InputStream, length: Long): Int {
         val header = readPlyHeaderText(input)
         val lines = header.lineSequence().map(String::trim).toList()
-        require(lines.firstOrNull() == "ply" && "end_header" in lines) { "Capçalera PLY invàlida." }
+        require(lines.firstOrNull() == "ply" && "end_header" in lines) { "Invalid PLY header." }
         val isBinary = "format binary_little_endian 1.0" in lines
         val isAscii = "format ascii 1.0" in lines
-        require(isBinary || isAscii) { "Format PLY no admès." }
+        require(isBinary || isAscii) { "Unsupported PLY format." }
         val vertex = lines.indexOfFirst { it.startsWith("element vertex ") }
-        require(vertex >= 0) { "El PLY no conté cap element vertex." }
+        require(vertex >= 0) { "The PLY contains no vertex element." }
         val fields = lines.drop(vertex + 1).takeWhile { !it.startsWith("element ") && it != "end_header" }
             .filter { it.startsWith("property ") }
         val names = fields.mapNotNull { it.split(Regex("\\s+")).getOrNull(2) }.toSet()
-        require("x" in names && "y" in names && "z" in names) { "El PLY no conté coordenades x/y/z." }
+        require("x" in names && "y" in names && "z" in names) { "The PLY contains no x/y/z coordinates." }
         val count = lines[vertex].substringAfter("element vertex ").trim().toIntOrNull() ?: 0
-        require(count in 1..MAX_POINTS) { "Nombre de punts PLY fora dels límits." }
+        require(count in 1..MAX_POINTS) { "PLY point count outside limits." }
         if (isBinary) {
             val rowBytes = plyRowBytes(fields)
-            require(header.length + count.toLong() * rowBytes <= length) { "Dades PLY binàries truncades." }
+            require(header.length + count.toLong() * rowBytes <= length) { "Truncated binary PLY data." }
         }
         return count
     }
@@ -122,7 +122,7 @@ object ModelFiles {
         val header = StringBuilder()
         while (header.length < 16384) {
             val value = input.read()
-            require(value in 9..126) { "Capçalera PLY invàlida." }
+            require(value in 9..126) { "Invalid PLY header." }
             header.append(value.toChar())
             if (value == 10 && (header.endsWith("\nend_header\n") || header.endsWith("\nend_header\r\n"))) break
         }
@@ -143,7 +143,7 @@ object ModelFiles {
     }
 
     private fun readGlb(input: InputStream, length: Long): Int {
-        require(length >= 20) { "Fitxer GLB massa curt." }
+        require(length >= 20) { "GLB file too short." }
         val header = ByteArray(12)
         var off = 0
         while (off < header.size) {
@@ -155,13 +155,13 @@ object ModelFiles {
         val magic = buf.int
         val version = buf.int
         val declaredLen = buf.int.toLong() and 0xFFFFFFFFL
-        require(magic == 0x46546C67 && version == 2) { "Cal una malla glTF 2.0 binària (.glb)." }
-        require(declaredLen <= length && declaredLen >= 20L) { "Longitud GLB invàlida o truncada." }
+        require(magic == 0x46546C67 && version == 2) { "A binary glTF 2.0 mesh (.glb) is required." }
+        require(declaredLen <= length && declaredLen >= 20L) { "Invalid or truncated GLB length." }
         return 1
     }
 
     private fun readTiff(input: InputStream, length: Long): Int {
-        require(length >= 8) { "Fitxer GeoTIFF massa curt." }
+        require(length >= 8) { "GeoTIFF file too short." }
         val header = ByteArray(8)
         var off = 0
         while (off < 8) {
@@ -175,7 +175,7 @@ object ModelFiles {
             header[2] == 0.toByte() && header[3] == 42.toByte()
         val bigTiffLe = header[0] == 'I'.code.toByte() && header[1] == 'I'.code.toByte() &&
             header[2] == 43.toByte() && header[3] == 0.toByte()
-        require(littleEndian || bigEndian || bigTiffLe) { "Capçalera GeoTIFF / TIFF invàlida." }
+        require(littleEndian || bigEndian || bigTiffLe) { "Invalid GeoTIFF / TIFF header." }
         return 1
     }
 
@@ -188,10 +188,10 @@ object ModelFiles {
             offset += read
         }
         val buffer = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN)
-        require(buffer.int == 0x5053474e && buffer.int == 2) { "Cal un SPZ v2 (gzip)." }
+        require(buffer.int == 0x5053474e && buffer.int == 2) { "An SPZ v2 (gzip) is required." }
         val count = buffer.int
         val degree = buffer.get().toInt()
-        require(count in 1..MAX_SPLATS && degree in 0..3 && compressedBytes >= 18) { "SPZ fora dels límits del visor." }
+        require(count in 1..MAX_SPLATS && degree in 0..3 && compressedBytes >= 18) { "SPZ exceeds viewer limits." }
         val expected = count.toLong() * (19 + 3 * ((degree + 1) * (degree + 1) - 1))
         var remaining = expected
         val chunk = ByteArray(16 * 1024)
@@ -200,7 +200,7 @@ object ModelFiles {
             require(read > 0) { "SPZ truncat." }
             remaining -= read
         }
-        require(input.read() == -1) { "Dades SPZ més llargues del que indica la capçalera." }
+        require(input.read() == -1) { "SPZ data is longer than the header indicates." }
         return count
     }
 }
@@ -212,7 +212,7 @@ fun InputStream.copyBoundedTo(file: File, limit: Long): Long = file.outputStream
         val read = read(buffer)
         if (read < 0) break
         total += read
-        require(total <= limit) { "S’ha superat el límit del fitxer." }
+        require(total <= limit) { "File size limit exceeded." }
         out.write(buffer, 0, read)
     }
     total
