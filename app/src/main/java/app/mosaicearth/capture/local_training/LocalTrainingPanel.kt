@@ -109,7 +109,7 @@ fun LocalTrainingPanel(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Motor Local On-Device",
+                            text = "Local on-device engine",
                             style = MaterialTheme.typography.titleLarge,
                             color = MosaicColors.TextPrimary,
                         )
@@ -120,7 +120,7 @@ fun LocalTrainingPanel(
                         )
                     }
                     MosaicBadge(
-                        text = "0,00 € LOCAL",
+                        text = "€0.00 LOCAL",
                         color = MosaicColors.Lime,
                         containerColor = MosaicColors.LimeContainer,
                         icon = Icons.Default.Memory,
@@ -132,7 +132,7 @@ fun LocalTrainingPanel(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     MosaicMetricPill(
-                        label = "Seleccionades",
+                        label = "Selected",
                         value = "${selectedPhotos.size}",
                         accent = if (selectedPhotos.size >= 3) MosaicColors.Lime else MosaicColors.Amber,
                         modifier = Modifier.weight(1f),
@@ -144,13 +144,13 @@ fun LocalTrainingPanel(
                         modifier = Modifier.weight(1f),
                     )
                     MosaicMetricPill(
-                        label = "RAM lliure",
+                        label = "Free RAM",
                         value = "${device.availableMemory / (1024 * 1024)}M",
                         accent = MosaicColors.Sky,
                         modifier = Modifier.weight(1f),
                     )
                     MosaicMetricPill(
-                        label = "Motor 3D",
+                        label = "3D engine",
                         value = if (device.vulkanReported) "Vulkan" else "C++ CPU",
                         accent = if (device.vulkanReported) MosaicColors.Lime else MosaicColors.Amber,
                         modifier = Modifier.weight(1f),
@@ -178,7 +178,7 @@ fun LocalTrainingPanel(
 
         MosaicSegmentedBar(
             options = listOf(
-                "Fotogrametria & Orto" to Icons.Default.Terrain,
+                "Photogrammetry & Ortho" to Icons.Default.Terrain,
                 "3D Gaussian Splatting" to Icons.Default.AutoAwesome,
             ),
             selectedIndex = pipelineTab,
@@ -197,15 +197,15 @@ fun LocalTrainingPanel(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ProductToggleCard(
                             title = "PLY point cloud",
-                            subtitle = "Punts 3D + color",
+                            subtitle = "3D points + color",
                             icon = Icons.Default.Grain,
                             selected = outPoints,
                             onClick = { outPoints = !outPoints },
                             modifier = Modifier.weight(1f),
                         )
                         ProductToggleCard(
-                            title = "Malla GLB",
-                            subtitle = "3D + textura UV",
+                            title = "GLB mesh",
+                            subtitle = "3D + UV texture",
                             icon = Icons.Default.ViewInAr,
                             selected = outMesh,
                             onClick = { outMesh = !outMesh },
@@ -214,7 +214,7 @@ fun LocalTrainingPanel(
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ProductToggleCard(
-                            title = "Ortofoto TIF",
+                            title = "TIF orthophoto",
                             subtitle = "GeoTIFF WGS84",
                             icon = Icons.Default.Map,
                             selected = outOrtho,
@@ -242,14 +242,14 @@ fun LocalTrainingPanel(
                     MosaicSectionTitle("Scene type and geometry")
                     MosaicSegmentedBar(
                         options = listOf(
-                            "Aeri / Dron / Terreny" to Icons.Default.FlightTakeoff,
+                            "Aerial / Drone / Terrain" to Icons.Default.FlightTakeoff,
                             "Object / facade 360°" to Icons.Default.ViewInAr,
                         ),
                         selectedIndex = if (aerialScene) 0 else 1,
                         onSelect = { aerialScene = (it == 0) },
                     )
 
-                    MosaicSectionTitle("Perfil de qualitat", quality.label)
+                    MosaicSectionTitle("Quality preset", quality.label)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (q in PhotogrammetryQuality.entries) {
                             MosaicOptionChip(
@@ -314,7 +314,7 @@ fun LocalTrainingPanel(
                             }
 
                             if (outMesh) {
-                                MosaicSectionTitle("Atles de textura (.glb)", "$meshTexSize px")
+                                MosaicSectionTitle("Texture atlas (.glb)", "$meshTexSize px")
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     for (tex in listOf(1024, 2048, 4096)) {
                                         MosaicOptionChip("${tex}px", meshTexSize == tex) { meshTexSize = tex }
@@ -379,7 +379,7 @@ fun LocalTrainingPanel(
             MosaicCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     MosaicSectionTitle(
-                        "Entrenament 3D Gaussian Splatting",
+                        "3D Gaussian splatting training",
                         if (BuildConfig.BRUSH_ENABLED && device.vulkanReported && gsPreferVulkan) "GPU Vulkan" else "Surfel 3DGS"
                     )
                     Text(
@@ -509,7 +509,7 @@ fun LocalTrainingPanel(
                         ) {
                             Icon(Icons.Default.ViewInAr, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Obre Models per visualitzar o pujar gratis (0 €)", fontWeight = FontWeight.Bold)
+                            Text("Open Models to view or upload for free (€0)", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -518,7 +518,7 @@ fun LocalTrainingPanel(
 
         // Active or completed Brush GPU trainer status
         brushRun?.let { current ->
-            val finishedOk = current.stage.contains("desat", ignoreCase = true)
+            val finishedOk = current.stage.contains("saved", ignoreCase = true)
             MosaicCard(highlighted = brushActive || finishedOk) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
@@ -527,7 +527,7 @@ fun LocalTrainingPanel(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MosaicBadge(
-                            text = if (brushActive) "BRUSH VULKAN GPU" else if (finishedOk) "3DGS DESAT" else "BRUSH 3DGS",
+                            text = if (brushActive) "BRUSH VULKAN GPU" else if (finishedOk) "3DGS SAVED" else "BRUSH 3DGS",
                             color = if (finishedOk) MosaicColors.Emerald else MosaicColors.Lime,
                             containerColor = if (finishedOk) MosaicColors.EmeraldContainer else MosaicColors.LimeContainer,
                         )
@@ -550,7 +550,7 @@ fun LocalTrainingPanel(
                             trackColor = MosaicColors.InputBg,
                         )
                         Text(
-                            text = "${current.iteration} / ${current.totalIterations} iteracions GPU",
+                            text = "${current.iteration} / ${current.totalIterations} GPU iterations",
                             style = MaterialTheme.typography.bodySmall,
                             color = MosaicColors.TextSecondary,
                         )
@@ -566,7 +566,7 @@ fun LocalTrainingPanel(
                         ) {
                             Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Visualitza el Gaussian Splat generat", fontWeight = FontWeight.Bold)
+                            Text("View generated Gaussian splat", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
