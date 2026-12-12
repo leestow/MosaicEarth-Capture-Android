@@ -202,16 +202,16 @@ class UsbSerialRtkTransport(private val context: Context) {
             available.firstOrNull { it.deviceName == deviceName } ?: available.firstOrNull()
         } else {
             available.firstOrNull()
-        } ?: throw IllegalStateException("Cap receptor GNSS USB-C OTG detectat.")
+        } ?: throw IllegalStateException("No USB-C OTG GNSS receiver detected.")
 
         val device = mgr.deviceList[targetInfo.deviceName]
-            ?: throw IllegalStateException("El dispositiu USB s'ha desconnectat.")
+            ?: throw IllegalStateException("USB device disconnected.")
         if (!mgr.hasPermission(device)) {
-            throw IllegalStateException("Cal autoritzar l'accés USB a «${targetInfo.displayName}».")
+            throw IllegalStateException("USB access must be granted to «${targetInfo.displayName}».")
         }
 
         val connection = mgr.openDevice(device)
-            ?: throw IllegalStateException("No s'ha pogut obrir el port USB (${targetInfo.displayName}).")
+            ?: throw IllegalStateException("Could not open USB port (${targetInfo.displayName}).")
 
         val classes = (0 until device.interfaceCount).map { device.getInterface(it).interfaceClass }
         val driver = UsbSerialProtocol.detectDriver(device.vendorId, classes)
@@ -247,9 +247,9 @@ class UsbSerialRtkTransport(private val context: Context) {
             if (commIface != null && commIface != dataIface && connection.claimInterface(commIface, true)) {
                 claimedInterfaces += commIface
             }
-            val chosenIface = dataIface ?: throw IllegalStateException("No s'han trobat endpoints sèrie USB (Bulk IN/OUT).")
+            val chosenIface = dataIface ?: throw IllegalStateException("No USB serial endpoints found (Bulk IN/OUT).")
             if (!connection.claimInterface(chosenIface, true)) {
-                throw IllegalStateException("No s'ha pogut reclamar la interfície USB sèrie.")
+                throw IllegalStateException("Could not claim the USB serial interface.")
             }
             claimedInterfaces += chosenIface
 
@@ -297,7 +297,7 @@ class UsbSerialRtkTransport(private val context: Context) {
                 } else {
                     // Timeout or temporary empty buffer: verify device is still attached
                     if (!mgr.deviceList.containsKey(device.deviceName)) {
-                        throw IllegalStateException("Receptor USB-C desconnectat.")
+                        throw IllegalStateException("USB-C receiver disconnected.")
                     }
                     delay(15L)
                 }
