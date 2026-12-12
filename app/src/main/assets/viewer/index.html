@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ca">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'unsafe-inline'; worker-src 'self' blob:; child-src 'self' blob:">
-<title>Visor 3D &amp; Geoespacial · MosaicEarth Capture</title>
+<title>3D &amp; Geospatial Viewer · MosaicEarth Capture</title>
 <style>
 * { box-sizing: border-box; }
 html, body, main {
@@ -88,13 +88,13 @@ canvas.raster-view { width: 100%; height: 100%; display: block; touch-action: no
 <script defer src="./bundle.js"></script>
 </head>
 <body>
-<main aria-label="Visor 3D i Geoespacial"></main>
+<main aria-label="3D and Geospatial Viewer"></main>
 <nav id="toolbar">
   <div class="hud-group" id="controls">
     <button id="reset" class="primary" disabled>Centra vista</button>
   </div>
   <div id="stats" hidden></div>
 </nav>
-<div id="status" role="status">Carregant l’actiu 3D / geoespacial…</div>
+<div id="status" role="status">Loading 3D / geospatial asset…</div>
 </body>
 </html>
