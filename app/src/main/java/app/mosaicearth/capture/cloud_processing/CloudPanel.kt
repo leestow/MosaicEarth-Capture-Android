@@ -159,7 +159,7 @@ fun CloudPanel(
                             color = MosaicColors.TextPrimary,
                         )
                         Text(
-                            text = "Fotogrametria pesada OpenDroneMap i 3DGS d’alta precisió als servidors GPU",
+                            text = "Heavy OpenDroneMap photogrammetry and high-precision 3DGS on GPU servers",
                             style = MaterialTheme.typography.bodySmall,
                             color = MosaicColors.TextSecondary,
                         )
@@ -174,7 +174,7 @@ fun CloudPanel(
 
                 if (api == null) {
                     Text(
-                        text = "El connector cloud no té cap servidor configurat en aquesta compilació.",
+                        text = "No cloud server is configured in this build.",
                         color = MosaicColors.Amber,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -185,7 +185,7 @@ fun CloudPanel(
                     var email by remember { mutableStateOf("") }
                     var password by remember { mutableStateOf("") }
                     Text(
-                        text = "Inicia sessió amb el teu compte MosaicEarth (${api.origin}) per processar al núvol amb el teu pla o pagament per ús.",
+                        text = "Sign in to your MosaicEarth account (${api.origin}) to process in the cloud using your plan or pay per use.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MosaicColors.TextSecondary,
                     )
@@ -194,7 +194,7 @@ fun CloudPanel(
                         onValueChange = { email = it.take(254) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text("Correu electrònic MosaicEarth") }
+                        label = { Text("MosaicEarth email") }
                     )
                     OutlinedTextField(
                         value = password,
@@ -202,7 +202,7 @@ fun CloudPanel(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
-                        label = { Text("Contrasenya") }
+                        label = { Text("Password") }
                     )
                     Button(
                         modifier = Modifier.fillMaxWidth().height(46.dp),
@@ -225,7 +225,7 @@ fun CloudPanel(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Inicia sessió a MosaicEarth", fontWeight = FontWeight.Bold)
+                        Text("Sign in to MosaicEarth", fontWeight = FontWeight.Bold)
                     }
                     return@Column
                 }
@@ -259,7 +259,7 @@ fun CloudPanel(
                             }
                         }
                     ) {
-                        Text("Tanca sessió", color = MosaicColors.TextSecondary)
+                        Text("Sign out", color = MosaicColors.TextSecondary)
                     }
                 }
             }
@@ -309,11 +309,11 @@ fun CloudPanel(
             MosaicCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "No s’han pogut carregar els perfils i projectes de MosaicEarth Cloud.",
+                        text = "Could not load MosaicEarth Cloud profiles and projects.",
                         color = MosaicColors.Amber,
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    OutlinedButton(onClick = { refresh++ }) { Text("Torna-ho a provar") }
+                    OutlinedButton(onClick = { refresh++ }) { Text("Try again") }
                 }
             }
         }
@@ -325,7 +325,7 @@ fun CloudPanel(
 
         MosaicSegmentedBar(
             options = listOf(
-                "Fotogrametria Cloud" to Icons.Default.Terrain,
+                "Cloud photogrammetry" to Icons.Default.Terrain,
                 "Gaussian Splatting GPU" to Icons.Default.AutoAwesome,
             ),
             selectedIndex = if (cloudEngineFilter == "photogrammetry") 0 else 1,
@@ -339,9 +339,9 @@ fun CloudPanel(
         MosaicCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (options.isNotEmpty()) {
-                    MosaicSectionTitle("Perfil de processament")
+                    MosaicSectionTitle("Processing profile")
                     SelectMenu(
-                        selectedPreset?.label ?: "Tria el perfil de qualitat",
+                        selectedPreset?.label ?: "Choose quality profile",
                         filteredPresets,
                         { it.label }
                     ) { selectedPreset = it }
@@ -351,21 +351,21 @@ fun CloudPanel(
                     }
 
                     if (cloudEngineFilter == "photogrammetry") {
-                        MosaicSectionTitle("Productes fotogramètrics (OpenDroneMap)")
+                        MosaicSectionTitle("Photogrammetry outputs (OpenDroneMap)")
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MosaicOptionChip("MDS (.tif)", cloudDsm) { cloudDsm = !cloudDsm }
-                            MosaicOptionChip("MDT Terreny (.tif)", cloudDtm) { cloudDtm = !cloudDtm }
+                            MosaicOptionChip("DSM (.tif)", cloudDsm) { cloudDsm = !cloudDsm }
+                            MosaicOptionChip("DTM terrain (.tif)", cloudDtm) { cloudDtm = !cloudDtm }
                             for ((cm, lbl) in listOf(0 to "GSD Auto", 2 to "GSD 2 cm", 5 to "GSD 5 cm")) {
                                 MosaicOptionChip(lbl, cloudGsdCm == cm) { cloudGsdCm = cm }
                             }
                         }
                     }
 
-                    MosaicSectionTitle("Destinació a MyEarth")
+                    MosaicSectionTitle("MyEarth destination")
                     SelectMenu(
-                        target?.name ?: "Projecte privat nou: ${project.title}",
+                        target?.name ?: "New private project: ${project.title}",
                         listOf(null) + targets,
-                        { it?.name ?: "Projecte privat nou: ${project.title}" }
+                        { it?.name ?: "New private project: ${project.title}" }
                     ) { target = it }
                 }
 
@@ -380,20 +380,20 @@ fun CloudPanel(
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MosaicMetricPill(
-                        label = "Imatges",
+                        label = "Images",
                         value = "${photos.size}",
                         accent = MosaicColors.Lime,
                         modifier = Modifier.weight(1f),
                     )
                     MosaicMetricPill(
-                        label = "Mida pujada",
+                        label = "Upload size",
                         value = mibStr,
                         accent = MosaicColors.Sky,
                         modifier = Modifier.weight(1f),
                     )
                     MosaicMetricPill(
-                        label = "Nitidesa",
-                        value = if (blurred == 0) "Òptima" else "$blurred baixes",
+                        label = "Sharpness",
+                        value = if (blurred == 0) "Optimal" else "$blurred low-quality",
                         accent = if (blurred == 0) MosaicColors.Emerald else MosaicColors.Amber,
                         modifier = Modifier.weight(1f),
                     )
@@ -403,7 +403,7 @@ fun CloudPanel(
                     val isFix = rtkFixPhotos > 0
                     MosaicBadge(
                         text = if (photos.size >= 3) {
-                            "RTK FIX · $rtkFixPhotos/${photos.size} · geo.txt automàtic"
+                            "RTK FIX · $rtkFixPhotos/${photos.size} · automatic geo.txt"
                         } else {
                             "RTK FIX · $rtkFixPhotos/${photos.size}"
                         },
@@ -416,7 +416,7 @@ fun CloudPanel(
                 val minPhotos = if (cloudEngineFilter == "gaussian") 4 else 2
                 if (photos.size < minPhotos) {
                     Text(
-                        text = "Selecciona com a mínim $minPhotos fotografies a Revisió per enviar aquest treball al núvol.",
+                        text = "Select at least $minPhotos photos in Review to send this job to the cloud.",
                         color = MosaicColors.Amber,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -470,7 +470,7 @@ fun CloudPanel(
                 ) {
                     Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.width(7.dp))
-                    Text("Calcula pressupost i processa al núvol", fontWeight = FontWeight.Bold)
+                    Text("Get quote and process in cloud", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -479,16 +479,16 @@ fun CloudPanel(
             val q = request.quote
             AlertDialog(
                 onDismissRequest = { prepared = null },
-                title = { Text("Pressupost MosaicEarth Cloud") },
+                title = { Text("MosaicEarth Cloud quote") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         MosaicBadge(text = q.engine)
                         if (request.rtkGeoCount >= 3) {
                             MosaicBadge(
                                 text = if (request.rtkFixCount > 0) {
-                                    "RTK FIX (${request.rtkFixCount}) · geo.txt inclòs"
+                                    "RTK FIX (${request.rtkFixCount}) · geo.txt included"
                                 } else {
-                                    "RTK (${request.rtkGeoCount}) · geo.txt inclòs"
+                                    "RTK (${request.rtkGeoCount}) · geo.txt included"
                                 },
                                 color = MosaicColors.Emerald,
                                 containerColor = MosaicColors.EmeraldContainer,
@@ -496,28 +496,28 @@ fun CloudPanel(
                             )
                             Text(
                                 text = if (request.verticalCrs == RtkAltitudeMode.ELLIPSOIDAL.crsTag) {
-                                    "S’adjuntaran automàticament les coordenades RTK i sigmes al núvol mitjançant geo.txt (${request.verticalCrs})."
+                                    "RTK coordinates and uncertainties will be attached automatically via geo.txt (${request.verticalCrs})."
                                 } else {
-                                    "S’adjuntaran automàticament les coordenades RTK i sigmes al núvol mitjançant geo.txt."
+                                    "RTK coordinates and uncertainties will be attached automatically via geo.txt."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MosaicColors.TextSecondary,
                             )
                         }
                         Text(
-                            text = "${request.count} imatges · ${String.format(Locale.US, "%.1f MiB", request.bytes / (1024.0 * 1024.0))}",
+                            text = "${request.count} images · ${String.format(Locale.US, "%.1f MiB", request.bytes / (1024.0 * 1024.0))}",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         when {
                             q.coveredByPlan -> Text(
-                                text = "Inclòs al teu pla actiu (0,00 €)",
+                                text = "Included in your active plan (€0.00)",
                                 color = MosaicColors.Lime,
                                 fontWeight = FontWeight.Bold,
                             )
                             q.requiresStripeCheckout -> Text(
                                 text = String.format(
                                     Locale.US,
-                                    "Import: %.2f € · Cartera: %.2f € · Pagament Stripe: %.2f €",
+                                    "Amount: €%.2f · Wallet: €%.2f · Stripe payment: €%.2f",
                                     q.priceEur,
                                     q.walletEur,
                                     q.stripeDueEur
@@ -528,7 +528,7 @@ fun CloudPanel(
                             else -> Text(
                                 text = String.format(
                                     Locale.US,
-                                    "Import: %.2f € (es descomptarà de la cartera: %.2f €)",
+                                    "Amount: €%.2f (deducted from wallet: €%.2f)",
                                     q.priceEur,
                                     q.walletEur
                                 ),
@@ -540,7 +540,7 @@ fun CloudPanel(
                         }
                         if (q.requiresStripeCheckout) {
                             Text(
-                                text = "Es pujaran primer les imatges amb verificació SHA-256 i tot seguit s’obrirà el pagament segur amb Stripe.",
+                                text = "Images will first be uploaded with SHA-256 verification, then secure Stripe checkout will open.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MosaicColors.TextSecondary,
                             )
@@ -558,7 +558,7 @@ fun CloudPanel(
                             prepared = null
                             state.run(app) {
                                 require(q.expiresAtMillis > System.currentTimeMillis()) {
-                                    "El pressupost ha caducat. Demana’n un de nou."
+                                    "The quote expired. Request a new one."
                                 }
                                 val location = JSONObject().put("mode", request.project.locationMode)
                                 request.project.latitude?.let { location.put("latitude", it) }
@@ -589,12 +589,12 @@ fun CloudPanel(
                         }
                     ) {
                         Text(
-                            text = if (q.requiresStripeCheckout) "Puja i paga amb Stripe" else "Confirma i processa",
+                            text = if (q.requiresStripeCheckout) "Upload and pay with Stripe" else "Confirm and process",
                             fontWeight = FontWeight.Bold,
                         )
                     }
                 },
-                dismissButton = { TextButton(onClick = { prepared = null }) { Text("Cancel·la") } }
+                dismissButton = { TextButton(onClick = { prepared = null }) { Text("Cancel") } }
             )
         }
 
@@ -631,7 +631,7 @@ fun CloudPanel(
                     )
                     job.finalCredits?.let { cents ->
                         Text(
-                            text = String.format(Locale.US, "Import final: %.2f €", cents / 100.0),
+                            text = String.format(Locale.US, "Final amount: €%.2f", cents / 100.0),
                             style = MaterialTheme.typography.bodySmall,
                             color = MosaicColors.TextSecondary,
                         )
@@ -649,7 +649,7 @@ fun CloudPanel(
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(job.checkoutUrl)))
                                     }
                                 }
-                            ) { Text("Paga amb Stripe", fontWeight = FontWeight.Bold) }
+                            ) { Text("Pay with Stripe", fontWeight = FontWeight.Bold) }
                             OutlinedButton(
                                 onClick = {
                                     state.run(app) {
@@ -657,7 +657,7 @@ fun CloudPanel(
                                         CloudWorker.schedule(app, job.id, ExistingWorkPolicy.REPLACE)
                                     }
                                 }
-                            ) { Text("Ja he pagat") }
+                            ) { Text("I have paid") }
                         }
                     }
 
@@ -665,7 +665,7 @@ fun CloudPanel(
                         if (job.control == JobControl.RUN) {
                             OutlinedButton(onClick = {
                                 state.run(app) { app.database.jobs().control(job.id, JobControl.PAUSE) }
-                            }) { Text("Pausa") }
+                            }) { Text("Pause") }
                         }
                         if (job.control == JobControl.PAUSE || job.control == JobControl.RUN) {
                             if (job.control == JobControl.PAUSE && job.checkoutUrl.isNullOrBlank()) {
@@ -680,14 +680,14 @@ fun CloudPanel(
                                             CloudWorker.schedule(app, job.id, ExistingWorkPolicy.REPLACE)
                                         }
                                     }
-                                ) { Text("Reprèn", fontWeight = FontWeight.Bold) }
+                                ) { Text("Resume", fontWeight = FontWeight.Bold) }
                             }
                             TextButton(onClick = {
                                 state.run(app) {
                                     app.database.jobs().control(job.id, JobControl.CANCEL)
                                     CloudWorker.schedule(app, job.id, ExistingWorkPolicy.REPLACE)
                                 }
-                            }) { Text("Cancel·la", color = MosaicColors.Danger) }
+                            }) { Text("Cancel", color = MosaicColors.Danger) }
                         }
                         if (job.control == JobControl.DONE && job.status.startsWith("Resultat aprovat") && job.remoteId != null) {
                             Button(
@@ -697,7 +697,7 @@ fun CloudPanel(
                                 ),
                                 onClick = { mosaic = null; publish = job }
                             ) {
-                                Text("Vincula a MyMosaic", fontWeight = FontWeight.Bold)
+                                Text("Link to MyMosaic", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -708,15 +708,15 @@ fun CloudPanel(
         publish?.let { job ->
             AlertDialog(
                 onDismissRequest = { publish = null },
-                title = { Text("Desa a MyEarth / MyMosaic") },
+                title = { Text("Save to MyEarth / MyMosaic") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("El resultat ja és privat al teu espai MyEarth. Opcionalment pots afegir-lo directament a un MyMosaic:")
+                        Text("The result is already private in MyEarth. You can optionally add it directly to a MyMosaic:")
                         if (mosaics.isNotEmpty()) {
                             SelectMenu(
-                                mosaic?.name ?: "Sense MyMosaic addicional",
+                                mosaic?.name ?: "No additional MyMosaic",
                                 listOf(null) + mosaics,
-                                { it?.name ?: "Sense MyMosaic addicional" }
+                                { it?.name ?: "No additional MyMosaic" }
                             ) { mosaic = it }
                         }
                     }
@@ -738,12 +738,12 @@ fun CloudPanel(
                                     "${job.id}-publish-${mosaicId ?: "private"}",
                                     mosaicId
                                 )
-                                state.message.value = "Resultat vinculat a MyEarth."
+                                state.message.value = "Result linked to MyEarth."
                             }
                         }
-                    ) { Text("Confirma", fontWeight = FontWeight.Bold) }
+                    ) { Text("Confirm", fontWeight = FontWeight.Bold) }
                 },
-                dismissButton = { TextButton(onClick = { publish = null }) { Text("Tanca") } }
+                dismissButton = { TextButton(onClick = { publish = null }) { Text("Close") } }
             )
         }
     }
