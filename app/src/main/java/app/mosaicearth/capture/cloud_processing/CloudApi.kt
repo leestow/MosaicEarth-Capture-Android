@@ -23,7 +23,7 @@ private val BINARY = "application/octet-stream".toMediaType()
 private const val FREE_CHUNK_BYTES = 2 * 1024 * 1024
 
 class ApiFailure(val code: Int, detail: String? = null) :
-    IOException(detail?.takeIf { it.isNotBlank() } ?: "MosaicEarth ha retornat HTTP $code.") {
+    IOException(detail?.takeIf { it.isNotBlank() } ?: "MosaicEarth returned HTTP $code.") {
     val retryable get() = code == 408 || code == 429 || code in 500..599
 }
 
@@ -72,7 +72,7 @@ class CloudApi(origin: String, private val client: OkHttpClient = transport) {
         val response = json("GET", "capabilities")
         val env = response.optString("environment", "")
         check(response.optString("contract") == "capture-v1" && env in setOf("production", "sandbox")) {
-            "El servidor no exposa un contracte MosaicEarth Capture v1 vàlid."
+            "The server does not expose a valid MosaicEarth Capture v1 contract."
         }
         val presets = response.getJSONArray("presets")
         return (0 until presets.length()).map { i ->
@@ -163,7 +163,7 @@ class CloudApi(origin: String, private val client: OkHttpClient = transport) {
         altitude: Double? = null,
         onProgress: ((Long, Long) -> Unit)? = null,
     ): FreeUploadResult {
-        require(file.isFile && file.length() > 0) { "El fitxer local no existeix o és buit." }
+        require(file.isFile && file.length() > 0) { "The local file is missing or empty." }
         val total = file.length()
         val fullSha = fileSha256(file)
         val initPayload = JSONObject()
@@ -305,7 +305,7 @@ class CloudApi(origin: String, private val client: OkHttpClient = transport) {
         internal fun endpoint(base: HttpUrl, path: String): HttpUrl {
             val builder = base.newBuilder().addPathSegments("api/v2/capture/v1")
             for (segment in path.split('/')) {
-                require(segment.matches(Regex("[a-zA-Z0-9_-]{1,128}"))) { "Identificador cloud invàlid." }
+                require(segment.matches(Regex("[a-zA-Z0-9_-]{1,128}"))) { "Invalid cloud identifier." }
                 builder.addPathSegment(segment)
             }
             return builder.build()
