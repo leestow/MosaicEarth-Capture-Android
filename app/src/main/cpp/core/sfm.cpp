@@ -44,7 +44,7 @@ public:
             cv::parallel_for_(cv::Range(start, end), [&](const cv::Range& r) {
                 for (int i = r.start; i < r.end; ++i) ok[i] = extractFeatures(s_, i) ? 1 : 0;
             });
-            report("Detectant punts clau (RootSIFT)", 0.16f * end / n);
+            report("Detecting keypoints (RootSIFT)", 0.16f * end / n);
         }
         int readable = 0;
         for (int i = 0; i < n; ++i) {
@@ -155,7 +155,7 @@ public:
                     ok[k] = verifyPair(s_, a, b, m, geo[k]) ? 1 : 0;
                 }
             });
-            report("Emparellant imatges (RANSAC)", 0.16f + 0.19f * end / std::max<size_t>(1, cand.size()));
+            report("Matching images (RANSAC)", 0.16f + 0.19f * end / std::max<size_t>(1, cand.size()));
         }
         for (size_t k = 0; k < cand.size(); ++k)
             if (ok[k]) s_.pairs.push_back(std::move(geo[k]));
@@ -243,7 +243,7 @@ public:
                     globalBA(reg >= 6, 10);
                     lastGlobal = reg;
                 }
-                report("Registrant càmeres (SfM)", 0.35f + 0.18f * reg / n);
+                report("Registering cameras (SfM)", 0.35f + 0.18f * reg / n);
             }
             for (size_t k = 0; k < s_.tracks.size(); ++k) triangulateTrack(s_, int(k));
             globalBA(registered() >= 6, 10);
@@ -665,17 +665,17 @@ Result Reconstructor::run(const std::string& outputDir, const std::string& image
         s.images.push_back(std::move(im));
     }
     res.imagesTotal = int(s.images.size());
-    if (s.images.size() < 3) { res.message = "Calen com a mínim 3 imatges per reconstruir l'escena."; return res; }
+    if (s.images.size() < 3) { res.message = "At least 3 images are required to reconstruct the scene."; return res; }
 
     Pipeline pipe(s, progress);
     std::string log;
     try {
-        if (!pipe.extract()) { res.message = "No s'han pogut llegir suficients imatges vàlides."; return res; }
+        if (!pipe.extract()) { res.message = "Could not read enough valid images."; return res; }
         pipe.matchAll();
         pipe.buildTracks();
-        pipe.report("Registrant càmeres (SfM)", 0.35f);
+        pipe.report("Registering cameras (SfM)", 0.35f);
         if (!pipe.reconstruct()) {
-            res.message = "No s'ha trobat prou paral·laxi o solapament entre les imatges: " + pipe.log();
+            res.message = "Insufficient parallax or overlap between images: " + pipe.log();
             return res;
         }
         log = pipe.log();
@@ -789,7 +789,7 @@ Result Reconstructor::run(const std::string& outputDir, const std::string& image
 
         // 3. Undistorted PINHOLE COLMAP dataset export (for Brush Vulkan 3D Gaussian Splatting)
         if (opt_.exportUndistortedColmap) {
-            pipe.report("Preparant dataset COLMAP (PINHOLE)", 0.54f);
+            pipe.report("Preparing COLMAP dataset (PINHOLE)", 0.54f);
             const std::string colmapDir = outputDir + "/colmap_undistorted";
             res.hasColmapDataset = writeUndistortedColmapDataset(
                 s, colmapDir, std::max(512, opt_.featureMaxSide), progress, 0.54f, 0.64f);
@@ -801,7 +801,7 @@ Result Reconstructor::run(const std::string& outputDir, const std::string& image
             opt_.exportDsm || opt_.exportGaussianSplatFallback);
         std::vector<DensePoint> workingPoints;
         if (needDense) {
-            pipe.report("Reconstrucció densa MVS (SGM)", 0.64f);
+            pipe.report("Dense MVS reconstruction (SGM)", 0.64f);
             workingPoints = denseReconstruct(s, progress, 0.64f, 0.80f);
         }
         if (workingPoints.size() < sparse.size()) {
@@ -812,13 +812,13 @@ Result Reconstructor::run(const std::string& outputDir, const std::string& image
 
         // 5. Dense Point Cloud (.ply)
         if (opt_.exportPointCloud && !workingPoints.empty()) {
-            pipe.report("Exportant núvol de punts (.ply)", 0.81f);
+            pipe.report("Exporting point cloud (.ply)", 0.81f);
             res.hasPointCloud = writePly(outputDir + "/point_cloud.ply", workingPoints);
         }
 
         // 6. Textured 3D Mesh (.glb)
         if (opt_.exportMesh && workingPoints.size() >= 12) {
-            pipe.report("Generant malla 3D texturitzada (.glb)", 0.83f);
+            pipe.report("Generating textured 3D mesh (.glb)", 0.83f);
             const int tris = buildTexturedMeshGlb(
                 s, workingPoints, outputDir + "/textured_mesh.glb", progress, 0.83f, 0.91f);
             if (tris > 0) {
@@ -829,7 +829,7 @@ Result Reconstructor::run(const std::string& outputDir, const std::string& image
 
         // 7. Georeferenced DSM & True Orthophoto GeoTIFF (.tif + .preview.png)
         if ((opt_.exportOrthophoto || opt_.exportDsm) && (workingPoints.size() + sparse.size()) >= 16) {
-            pipe.report("Generant Ortofoto i MDS GeoTIFF (.tif)", 0.91f);
+            pipe.report("Generating GeoTIFF orthophoto and DSM (.tif)", 0.91f);
             std::vector<DensePoint> dsmInput = workingPoints;
             if (workingPoints.size() >= sparse.size() && !sparse.empty()) {
                 dsmInput.reserve(workingPoints.size() + sparse.size());
@@ -855,7 +855,7 @@ Result Reconstructor::run(const std::string& outputDir, const std::string& image
 
         // 8. Surfel 3D Gaussian Splat (.ply) fallback / direct export
         if (opt_.exportGaussianSplatFallback && !workingPoints.empty()) {
-            pipe.report("Generant 3D Gaussian Splat (.ply)", 0.98f);
+            pipe.report("Generating 3D Gaussian splat (.ply)", 0.98f);
             res.hasGaussianSplat = writeGaussianSplatPly(outputDir + "/gaussian_splat.ply", workingPoints);
         }
     } catch (const Cancelled&) {
