@@ -88,7 +88,7 @@ fun ModelViewer(
                     }
                     if (model.cloudAssetId != null) {
                         MosaicBadge(
-                            text = "A MYEARTH",
+                            text = "IN MYEARTH",
                             color = MosaicColors.Emerald,
                             containerColor = MosaicColors.EmeraldContainer,
                             icon = Icons.Default.CloudDone,
@@ -117,7 +117,7 @@ fun ModelViewer(
         if (!file.isFile || file.length() <= 0L) {
             MosaicCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Text(
-                    text = "No s’ha trobat el fitxer local de l’actiu a l’emmagatzematge del dispositiu.",
+                    text = "The local asset file was not found on this device.",
                     color = MosaicColors.Amber,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -125,7 +125,7 @@ fun ModelViewer(
         } else if (error) {
             MosaicCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Text(
-                    text = "El procés gràfic del visor s’ha aturat per límit de memòria. Pots exportar el fitxer o pujar-lo gratuïtament a MosaicEarth MyEarth.",
+                    text = "The viewer stopped because of a memory limit. You can export the file or upload it to MyEarth for free.",
                     color = MosaicColors.Amber,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -286,7 +286,7 @@ fun ModelViewer(
                     Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (model.cloudAssetId != null) "Actualitza MyEarth" else "Puja a MyEarth (0 €)",
+                        text = if (model.cloudAssetId != null) "Update MyEarth" else "Upload to MyEarth (€0)",
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                     )
@@ -299,7 +299,7 @@ fun ModelViewer(
             ) {
                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("Exporta", maxLines = 1)
+                Text("Export", maxLines = 1)
             }
             OutlinedButton(
                 onClick = share,
@@ -307,7 +307,7 @@ fun ModelViewer(
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp),
             ) {
-                Icon(Icons.Default.Share, contentDescription = "Comparteix", modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Share, contentDescription = "Share", modifier = Modifier.size(18.dp))
             }
         }
     }
