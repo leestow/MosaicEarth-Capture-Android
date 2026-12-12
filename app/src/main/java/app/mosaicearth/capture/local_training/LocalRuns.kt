@@ -24,7 +24,7 @@ data class LocalRun(
     val totalIterations: Int = BRUSH_ITERATIONS,
     val updated: Long
 ) {
-    val active: Boolean get() = stage in listOf("Preparat", "Carregant el conjunt", "Entrenant")
+    val active: Boolean get() = stage in listOf("Prepared", "Loading dataset", "Training")
 }
 
 class LocalRuns(private val context: Context) {
@@ -72,7 +72,7 @@ class LocalRuns(private val context: Context) {
                     .put("maxSplats", maxSplats)
                     .put("maxResolution", maxResolution)
             )
-            update(project, id, "Preparat", 0)
+            update(project, id, "Prepared", 0)
             write(File(root(project), "latest.json"), JSONObject().put("id", id))
             return id
         } catch (error: Exception) {
@@ -107,7 +107,7 @@ class LocalRuns(private val context: Context) {
                 if (altitude != null) cfg.put("altitude", altitude)
             }
             write(File(folder, "config.json"), cfg)
-            update(project, id, "Preparat", 0)
+            update(project, id, "Prepared", 0)
             write(File(root(project), "latest.json"), JSONObject().put("id", id))
             return id
         } catch (error: Exception) {
@@ -168,16 +168,16 @@ internal fun canStartBrushVulkan(context: Context): Boolean {
 internal fun verifyBudget(context: Context, initial: Boolean) {
     val device = inspectDevice(context)
     check(BuildConfig.BRUSH_ENABLED && Build.VERSION.SDK_INT >= 31 && device.abi == "arm64-v8a" && device.vulkanReported) {
-        "Cal un dispositiu Android 12+ ARM64 amb Vulkan per al motor GPU Brush."
+        "The Brush GPU engine requires an Android 12+ ARM64 device with Vulkan."
     }
-    check(device.availableMemory >= (if (initial) 1536 else 256) * MIB) { "Memòria RAM disponible insuficient." }
-    check(device.availableStorage >= (if (initial) 512 else 128) * MIB) { "Espai d’emmagatzematge lliure insuficient." }
-    check((device.battery ?: 100) >= if (initial) 15 else 10) { "Bateria massa baixa per entrenar." }
-    check((device.thermal ?: 0) < 3) { "Dispositiu massa calent per entrenar." }
+    check(device.availableMemory >= (if (initial) 1536 else 256) * MIB) { "Insufficient available RAM." }
+    check(device.availableStorage >= (if (initial) 512 else 128) * MIB) { "Insufficient free storage." }
+    check((device.battery ?: 100) >= if (initial) 15 else 10) { "Battery too low for training." }
+    check((device.thermal ?: 0) < 3) { "Device too hot for training." }
 }
 
 internal fun validateArchive(file: File) {
-    require(file.length() in 1..ARCHIVE_LIMIT) { "ZIP fora del pressupost de 256 MiB." }
+    require(file.length() in 1..ARCHIVE_LIMIT) { "ZIP exceeds the 256 MiB limit." }
     ZipFile(file).use { zip ->
         var total = 0L
         var images = 0
@@ -186,16 +186,16 @@ internal fun validateArchive(file: File) {
             if (entry.isDirectory) continue
             val name = entry.name.trimEnd('/')
             require(name.isNotBlank() && name.split('/').none { it in listOf("", ".", "..") } && '\\' !in name) {
-                "Ruta ZIP invàlida."
+                "Invalid ZIP path."
             }
-            require(names.add(name) && names.size <= 1024 && entry.size in 0..UNPACKED_LIMIT) { "Índex ZIP invàlid." }
+            require(names.add(name) && names.size <= 1024 && entry.size in 0..UNPACKED_LIMIT) { "Invalid ZIP index." }
             total += entry.size
-            require(total <= UNPACKED_LIMIT) { "ZIP descomprimit massa gran." }
+            require(total <= UNPACKED_LIMIT) { "Uncompressed ZIP too large." }
             if (name.endsWith(".jpg", true) || name.endsWith(".jpeg", true) || name.endsWith(".png", true)) images++
         }
         val basenames = names.map { it.substringAfterLast('/') }.toSet()
         val posed = "transforms.json" in basenames || "transforms_train.json" in basenames ||
             listOf("bin", "txt").any { "cameras.$it" in basenames && "images.$it" in basenames }
-        require(posed && images in 2..250) { "Cal un ZIP COLMAP o Nerfstudio amb entre 2 i 250 imatges calibrades." }
+        require(posed && images in 2..250) { "A COLMAP or Nerfstudio ZIP with 2 to 250 calibrated images is required." }
     }
 }
