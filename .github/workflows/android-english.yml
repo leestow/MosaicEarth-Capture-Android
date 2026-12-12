@@ -1,0 +1,28 @@
+name: Android English APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android toolchain
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Fetch pinned Brush GPU engine
+        run: bash tools/fetch_brush_experimental.sh third_party/brush/brush-aar-release.aar
+      - name: Build and test
+        run: bash gradlew testDebugUnitTest lintDebug assembleDebug -PcaptureBrushAar=third_party/brush/brush-aar-release.aar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MosaicEarth-English-ARM64
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
