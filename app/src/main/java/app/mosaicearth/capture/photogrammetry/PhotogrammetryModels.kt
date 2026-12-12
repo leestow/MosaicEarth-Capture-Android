@@ -15,15 +15,15 @@ enum class PhotogrammetryQuality(
     val denseMaxSide: Int,
     val maxDenseImages: Int,
 ) {
-    FAST("Ràpid (Camp)", 1024, 2400, 640, 24),
-    BALANCED("Equilibrat", 1600, 4000, 960, 48),
-    HIGH("Alta qualitat", 2048, 6000, 1280, 72),
+    FAST("Fast (Field)", 1024, 2400, 640, 24),
+    BALANCED("Balanced", 1600, 4000, 960, 48),
+    HIGH("High quality", 2048, 6000, 1280, 72),
 }
 
 enum class PointDensity(val label: String, val denseScale: Double) {
-    LOW("Baixa", 0.72),
-    MEDIUM("Mitjana", 1.0),
-    HIGH("Alta", 1.28),
+    LOW("Low", 0.72),
+    MEDIUM("Medium", 1.0),
+    HIGH("High", 1.28),
 }
 
 data class PhotogrammetryOptions(
@@ -133,7 +133,7 @@ class PhotogrammetryRuns(private val context: Context) {
         val runId = UUID.randomUUID().toString()
         val dir = workDir(projectId, runId)
         write(File(dir, "options.json"), options.toJson())
-        update(projectId, runId, "photogrammetry", "Iniciant fotogrametria local…", 1, true)
+        update(projectId, runId, "photogrammetry", "Starting local photogrammetry…", 1, true)
         ContextCompat.startForegroundService(
             context,
             Intent(context, PhotogrammetryService::class.java)
@@ -148,7 +148,7 @@ class PhotogrammetryRuns(private val context: Context) {
         val runId = UUID.randomUUID().toString()
         val dir = workDir(projectId, runId)
         write(File(dir, "gaussian_options.json"), options.toJson())
-        update(projectId, runId, "gaussian", "Calibrant càmeres SfM per a Gaussian Splatting…", 1, true)
+        update(projectId, runId, "gaussian", "Calibrating SfM cameras for Gaussian splatting…", 1, true)
         ContextCompat.startForegroundService(
             context,
             Intent(context, PhotogrammetryService::class.java)
