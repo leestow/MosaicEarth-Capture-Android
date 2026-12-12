@@ -201,7 +201,7 @@ fun ReviewCaptures(
                             ) {
                                 Icon(Icons.Default.SettingsInputAntenna, contentDescription = null, modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text("Només RTK FIX")
+                                Text("RTK FIX only")
                             }
                         }
                         if (selected.isNotEmpty()) {
@@ -224,14 +224,14 @@ fun ReviewCaptures(
                 if (captures.isEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Encara no hi ha cap captura en aquest projecte. Fes fotos/vídeo a «Captura» o importa una carpeta SD de dron.",
+                        "No captures in this project yet. Take photos or video in Capture or import a drone SD folder.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MosaicColors.TextSecondary
                     )
                 } else if (selected.size < 3) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Selecciona com a mínim 3 fotografies solapades (o extreu fotogrames d’un vídeo) per reconstruir en 3D.",
+                        "Select at least 3 overlapping photos (or extract video frames) to reconstruct in 3D.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MosaicColors.Amber
                     )
@@ -264,7 +264,7 @@ fun ReviewCaptures(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (capture.sourceVideoId == null) "Fotografia" else "Fotograma vídeo",
+                                    text = if (capture.sourceVideoId == null) "Photo" else "Video frame",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MosaicColors.TextPrimary
                                 )
@@ -319,7 +319,7 @@ fun ReviewCaptures(
                                     )
                                 } else {
                                     MosaicBadge(
-                                        text = "Nítida (${sharp.toInt()})",
+                                        text = "Sharp (${sharp.toInt()})",
                                         color = MosaicColors.Lime,
                                         containerColor = MosaicColors.LimeContainer
                                     )
@@ -375,7 +375,7 @@ fun ReviewCaptures(
                             Icon(Icons.Default.Videocam, contentDescription = null, tint = MosaicColors.Sky)
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("Vídeo capturat / importat", style = MaterialTheme.typography.titleSmall)
+                            Text("Captured / imported video", style = MaterialTheme.typography.titleSmall)
                             val secs = (capture.durationMs ?: 0L) / 1000L
                             val mib = String.format(Locale.US, "%.1f MB", capture.bytes / (1024.0 * 1024.0))
                             Text(
@@ -405,7 +405,7 @@ fun ReviewCaptures(
                         ) {
                             Icon(
                                 Icons.Default.DeleteOutline,
-                                contentDescription = "Elimina vídeo",
+                                contentDescription = "Delete video",
                                 tint = MosaicColors.TextMuted,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -420,7 +420,7 @@ fun ReviewCaptures(
         ExtractionDialog(dismiss = { selectedVideo = null }) { intervalMs, resolution ->
             selectedVideo = null
             state.run(app) {
-                state.transferBanner.value = "Extraient fotogrames nítids del vídeo…"
+                state.transferBanner.value = "Extracting sharp video frames…"
                 val count = app.storage.extract(video, intervalMs, resolution)
                 state.message.value = "$count fotogrames extrets i seleccionats per al processament."
             }
@@ -439,7 +439,7 @@ internal fun Thumbnail(file: File, modifier: Modifier) {
     if (image != null) {
         Image(
             bitmap = checkNotNull(image),
-            contentDescription = "Previsualització de la captura",
+            contentDescription = "Capture preview",
             modifier = modifier,
             contentScale = ContentScale.Crop
         )
@@ -467,7 +467,7 @@ private fun ExtractionDialog(dismiss: () -> Unit, extract: (Long, Int) -> Unit) 
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Tria cada quant de temps extreure fotogrames (0.5 s–1.0 s recomanat per a òrbites ràpides o dron):",
+                    "Choose the frame extraction interval (0.5–1.0 s recommended for fast orbits or drones):",
                     style = MaterialTheme.typography.bodySmall,
                     color = MosaicColors.TextSecondary
                 )
@@ -480,7 +480,7 @@ private fun ExtractionDialog(dismiss: () -> Unit, extract: (Long, Int) -> Unit) 
                         )
                     }
                 }
-                Text("Resolució màxima del fotograma:", style = MaterialTheme.typography.labelLarge)
+                Text("Maximum frame resolution:", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(960, 1280, 1600, 1920).forEach { px ->
                         FilterChip(
@@ -497,6 +497,6 @@ private fun ExtractionDialog(dismiss: () -> Unit, extract: (Long, Int) -> Unit) 
                 Text("Extreu fotogrames", fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = dismiss) { Text("Cancel·la") } }
+        dismissButton = { TextButton(onClick = dismiss) { Text("Cancel") } }
     )
 }
