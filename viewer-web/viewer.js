@@ -574,7 +574,7 @@ async function loadRasterPreview() {
     fit();
     status.hidden = true;
     document.body.dataset.viewer = "ready";
-    const tag = role === "dsm" ? "MDS GEOTIFF" : "ORTOFOTO GEOTIFF";
+    const tag = role === "dsm" ? "GEOTIFF DSM" : "GEOTIFF ORTHOPHOTO";
     showStats(tag, `${bitmapSource.width} × ${bitmapSource.height} px`);
 }
 
