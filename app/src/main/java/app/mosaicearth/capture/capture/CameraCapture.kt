@@ -103,11 +103,11 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 
 enum class CaptureDriveMode(val shortLabel: String) {
-    AUTO_OVERLAP("Auto · Solap."),
+    AUTO_OVERLAP("Auto · Overlap"),
     RTK_DISTANCE("Auto · RTK"),
     MANUAL_FAST("Manual"),
     INTERVAL("1,5 s"),
-    VIDEO_3DGS("Vídeo"),
+    VIDEO_3DGS("Video"),
 }
 
 /**
@@ -151,12 +151,12 @@ fun CaptureStudioLauncher(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Càmera Fotogramètrica a Pantalla Completa",
+                        text = "Full-screen photogrammetry camera",
                         style = MaterialTheme.typography.titleMedium,
                         color = MosaicColors.TextPrimary,
                     )
                     Text(
-                        text = "Disparador instantani sense pauses, control de solapament en temps real i mode mans lliures automàtic.",
+                        text = "Instant shutter without pauses, live overlap guidance and automatic hands-free mode.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MosaicColors.TextSecondary,
                     )
@@ -180,7 +180,7 @@ fun CaptureStudioLauncher(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     MosaicBadge("PASSADA $pass")
                     Text(
-                        text = "$photoCount fotos · $videoCount vídeos",
+                        text = "$photoCount photos · $videoCount videos",
                         style = MaterialTheme.typography.labelMedium,
                         color = MosaicColors.TextSecondary,
                     )
@@ -220,7 +220,7 @@ fun CaptureStudioLauncher(
             Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "Obre Càmera Ràpida (Pantalla Completa)",
+                text = "Open quick camera (full screen)",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.5.sp,
             )
@@ -240,7 +240,7 @@ fun CaptureStudioLauncher(
             ) {
                 Icon(Icons.Default.TouchApp, contentDescription = null, tint = MosaicColors.Lime, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("Manual ràpid", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text("Quick manual", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
             OutlinedButton(
                 onClick = { onOpenFullScreen(CaptureDriveMode.VIDEO_3DGS) },
@@ -250,7 +250,7 @@ fun CaptureStudioLauncher(
             ) {
                 Icon(Icons.Default.Videocam, contentDescription = null, tint = MosaicColors.Emerald, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("Vídeo 3DGS", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text("Video 3DGS", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
     }
@@ -325,10 +325,10 @@ fun FullScreenCameraScreen(
             contentAlignment = Alignment.Center,
         ) {
             MosaicCard {
-                Text("Cal permís de càmera", style = MaterialTheme.typography.titleLarge)
+                Text("Camera permission required", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Autoritza l’accés a la càmera posterior per utilitzar el visor a pantalla completa i l’assistent de solapament.",
+                    "Allow rear camera access to use the full-screen viewfinder and overlap assistant.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MosaicColors.TextSecondary,
                 )
@@ -341,7 +341,7 @@ fun FullScreenCameraScreen(
                         onClick = { permission.launch(Manifest.permission.CAMERA) },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Activa càmera", fontWeight = FontWeight.Bold)
+                        Text("Enable camera", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -470,7 +470,7 @@ fun FullScreenCameraScreen(
                             }
                         } else {
                             temp.delete()
-                            reportError("No s’ha pogut desar la captura.")
+                            reportError("Could not save capture.")
                         }
                     }
                 }.onFailure {
@@ -532,7 +532,7 @@ fun FullScreenCameraScreen(
                 bound = it
                 session = it
             }.onFailure {
-                cameraError = "No s’ha pogut iniciar la càmera posterior."
+                cameraError = "Could not start rear camera."
             }
         }, mainExecutor)
 
@@ -932,7 +932,7 @@ fun FullScreenCameraScreen(
                         modifier = Modifier.size(12.dp),
                     )
                     Text(
-                        text = String.format(Locale.US, "REC %02d:%02d · Mou-te suaument", elapsedSec / 60, elapsedSec % 60),
+                        text = String.format(Locale.US, "REC %02d:%02d · Move smoothly", elapsedSec / 60, elapsedSec % 60),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -1130,7 +1130,7 @@ fun FullScreenCameraScreen(
                                                 } else {
                                                     temp.delete()
                                                     tempTrack?.delete()
-                                                    reportError("No s’ha pogut desar el vídeo.")
+                                                    reportError("Could not save video.")
                                                 }
                                             }
                                         }.onFailure {
@@ -1194,7 +1194,7 @@ fun FullScreenCameraScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Reinicia referència de solapament",
+                        contentDescription = "Reset overlap reference",
                         tint = MosaicColors.Lime,
                         modifier = Modifier.size(18.dp),
                     )
@@ -1234,9 +1234,9 @@ private fun RtkDistanceHudBanner(
     val headline = when {
         !rtkState.isLive || fix == null -> "Connecta el receptor GNSS RTK (toca «RTK Off»)"
         rtkState.settings.requireFixForAuto && !fix.fixQuality.isRtkFixed ->
-            "Esperant RTK FIX (${fix.fixQuality.shortLabel} · ±${(fix.horizontalAccuracyM * 100.0).toInt()} cm)…"
+            "Waiting for RTK FIX (${fix.fixQuality.shortLabel} · ±${(fix.horizontalAccuracyM * 100.0).toInt()} cm)…"
         !autoArmed ->
-            String.format(Locale.US, "RTK FIX llest · Prem el botó (cada %.2f m)", stepM)
+            String.format(Locale.US, "RTK FIX ready · Press button (every %.2f m)", stepM)
         else ->
             String.format(Locale.US, "Auto RTK · %.2f / %.2f m", movedM, stepM)
     }
@@ -1295,19 +1295,19 @@ private fun OverlapHudBanner(
     val headline = when (reading.zone) {
         OverlapZone.FIRST_SHOT -> when {
             driveMode == CaptureDriveMode.AUTO_OVERLAP && !autoArmed ->
-                "Prem el botó central per iniciar l’Auto-Solapament"
+                "Press the center button to start auto overlap"
             else ->
                 "Fes la 1a foto per activar la guia de solapament"
         }
-        OverlapZone.BLURRY -> "Mou el mòbil més suaument (imatge moguda)"
+        OverlapZone.BLURRY -> "Move the phone more smoothly (blurred image)"
         OverlapZone.LOW_TEXTURE -> "Poca textura visual — enfoca detalls o vores"
-        OverlapZone.TOO_HIGH -> "Continua avançant… · Solapament ${pct ?: 95}%"
+        OverlapZone.TOO_HIGH -> "Keep moving… · Overlap ${pct ?: 95}%"
         OverlapZone.OPTIMAL -> if (autoArmed) {
-            "Punt òptim (${pct}%) · Capturant automàticament!"
+            "Optimal point (${pct}%) · Capturing automatically!"
         } else {
-            "Solapament òptim (${pct}%) · Dispara ara!"
+            "Optimal overlap (${pct}%) · Capture now!"
         }
-        OverlapZone.MARGINAL -> "Al límit (${pct}%) · Fes foto abans d’allunyar-te més!"
+        OverlapZone.MARGINAL -> "At the limit (${pct}%) · Capture before moving farther!"
         OverlapZone.TOO_LOW -> "Poc solapament (${pct}%)! Torna una mica enrere"
     }
 
