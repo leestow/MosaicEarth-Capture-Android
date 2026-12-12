@@ -192,17 +192,17 @@ class BleRtkTransport(private val context: Context) {
         onLine: (String) -> Unit,
     ) {
         if (!hasConnectPermission()) {
-            throw IllegalStateException("Cal permís Bluetooth per connectar el receptor BLE.")
+            throw IllegalStateException("Bluetooth permission is required to connect the BLE receiver.")
         }
         if (address.isBlank()) {
-            throw IllegalStateException("Escaneja i selecciona un receptor GNSS BLE.")
+            throw IllegalStateException("Scan for and select a BLE GNSS receiver.")
         }
-        val adapter = bluetoothAdapter() ?: throw IllegalStateException("Aquest dispositiu no té Bluetooth.")
-        if (!adapter.isEnabled) throw IllegalStateException("Activa el Bluetooth del mòbil.")
+        val adapter = bluetoothAdapter() ?: throw IllegalStateException("This device does not have Bluetooth.")
+        if (!adapter.isEnabled) throw IllegalStateException("Enable Bluetooth on your phone.")
         stopScan()
 
         val device = runCatching { adapter.getRemoteDevice(address.trim()) }.getOrNull()
-            ?: throw IllegalStateException("Adreça BLE invàlida.")
+            ?: throw IllegalStateException("Invalid BLE address.")
 
         val splitter = RtkLineSplitter()
         val sessionEnded = CompletableDeferred<Throwable?>()
@@ -221,7 +221,7 @@ class BleRtkTransport(private val context: Context) {
                         writeLatch?.complete(false)
                         writeLatch = null
                     }
-                    sessionEnded.complete(IllegalStateException("Connexió BLE tancada (status=$status)."))
+                    sessionEnded.complete(IllegalStateException("BLE connection closed (status=$status)."))
                 }
             }
 
@@ -236,12 +236,12 @@ class BleRtkTransport(private val context: Context) {
 
             override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
                 if (status != BluetoothGatt.GATT_SUCCESS) {
-                    sessionEnded.complete(IllegalStateException("No s'han pogut descobrir els serveis BLE ($status)."))
+                    sessionEnded.complete(IllegalStateException("Could not discover BLE services ($status)."))
                     return
                 }
                 val pair = BleUartProfiles.resolveCharacteristics(gatt)
                 if (pair == null) {
-                    sessionEnded.complete(IllegalStateException("El dispositiu no exposa cap servei sèrie UART BLE compatible."))
+                    sessionEnded.complete(IllegalStateException("The device does not expose a compatible BLE UART serial service."))
                     return
                 }
                 val (rxChar, txChar) = pair
@@ -306,7 +306,7 @@ class BleRtkTransport(private val context: Context) {
         }
 
         val gatt = device.connectGatt(context, false, cb, BluetoothDevice.TRANSPORT_LE)
-            ?: throw IllegalStateException("No s'ha pogut iniciar la connexió BLE.")
+            ?: throw IllegalStateException("Could not start the BLE connection.")
 
         try {
             val err = sessionEnded.await()
