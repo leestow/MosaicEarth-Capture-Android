@@ -10,7 +10,7 @@ enum class RtkFixQuality(val nmeaCode: Int, val label: String, val shortLabel: S
     PPS(3, "PPS", "PPS"),
     RTK_FIX(4, "RTK FIX (centimeter-level)", "RTK FIX"),
     RTK_FLOAT(5, "RTK FLOAT", "FLOAT"),
-    ESTIMATEDED(6, "Estimated (DR)", "ESTIMATED");
+    ESTIMATED(6, "Estimated (DR)", "ESTIMATED");
 
     val isRtkFixed: Boolean get() = this == RTK_FIX
     val isRtkFloatOrFixed: Boolean get() = this == RTK_FIX || this == RTK_FLOAT
