@@ -77,7 +77,7 @@ Java_app_mosaicearth_capture_photogrammetry_NativePhotogrammetry_reconstruct(
     if (count < 3) {
         parallax::Result r;
         r.ok = false;
-        r.message = "Calen com a mínim 3 imatges.";
+        r.message = "At least 3 images are required.";
         return env->NewStringUTF(parallax::resultToJson(r).c_str());
     }
 
